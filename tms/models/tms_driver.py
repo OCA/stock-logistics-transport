@@ -93,11 +93,11 @@ class TmsDriver(models.Model):
         self.ensure_one()
         return self.env._("Driver created")
 
-    def _track_subtype(self, init_values):
+    def _track_log_get_default_subtype(self, track_init_values):
         self.ensure_one()
-        if "stage_id" in init_values:
+        if "stage_id" in track_init_values:
             return self.env.ref("tms.mt_driver_stage")
-        return super()._track_subtype(init_values)
+        return super()._track_log_get_default_subtype(track_init_values)
 
     # Inherited actions from res_partner
 
@@ -127,3 +127,17 @@ class TmsDriver(models.Model):
 
     def action_view_stock_serial(self):
         return self.partner_id.action_view_stock_serial()
+
+    def action_open_partner_cars(self):
+        return self.partner_id.action_open_partner_cars()
+
+    def action_view_tasks(self):
+        return self.partner_id.action_view_tasks()
+
+    def action_open_mailing_contacts(self):
+        self.ensure_one()
+        return self.partner_id.action_open_mailing_contacts()
+
+    def action_view_certifications(self):
+        self.ensure_one()
+        return self.partner_id.action_view_certifications()
