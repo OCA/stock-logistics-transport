@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="privilege_tms_document" model="res.groups.privilege">
         <field name="name">Manage TMS Documents</field>

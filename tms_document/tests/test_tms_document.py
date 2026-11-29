@@ -1,5 +1,4 @@
-import base64
-from datetime import date, timedelta
+from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import UserError
@@ -15,8 +14,8 @@ class TestTmsDocument(TransactionCase):
         cls.Doc = cls.env["tms.document"]
         # Disable core inline insurance/license checks to isolate our guard.
         ICP = cls.env["ir.config_parameter"].sudo()
-        ICP.set_param("tms.default_vehicle_insurance_security_days", "0")
-        ICP.set_param("tms.default_driver_license_security_days", "0")
+        ICP.set_str("tms.default_vehicle_insurance_security_days", "0")
+        ICP.set_str("tms.default_driver_license_security_days", "0")
         cls.order = cls.env["tms.order"].create({"driver_id": cls.holder.id})
 
     def _doc(self, expiry):
@@ -38,37 +37,37 @@ class TestTmsDocument(TransactionCase):
         return self.env["fleet.vehicle"].create({"model_id": model.id})
 
     def test_state_valid(self):
-        d = self._doc(fields.Date.to_date(date.today()) + timedelta(days=400))
+        d = self._doc(fields.Date.today() + timedelta(days=400))
         self.assertEqual(d.state, "valid")
 
     def test_state_expired(self):
-        d = self._doc(fields.Date.to_date(date.today()) - timedelta(days=1))
+        d = self._doc(fields.Date.today() - timedelta(days=1))
         self.assertEqual(d.state, "expired")
 
     def test_state_expiring_within_horizon(self):
-        d = self._doc(fields.Date.to_date(date.today()) + timedelta(days=5))
+        d = self._doc(fields.Date.today() + timedelta(days=5))
         self.assertEqual(d.state, "expiring")
 
     def test_horizon_respected(self):
-        self.env["ir.config_parameter"].sudo().set_param(
-            "tms.document.expiry_horizon_days", 60
+        self.env["ir.config_parameter"].sudo().set_str(
+            "tms.document.expiry_horizon_days", "60"
         )
-        d = self._doc(fields.Date.to_date(date.today()) + timedelta(days=40))
+        d = self._doc(fields.Date.today() + timedelta(days=40))
         self.assertEqual(d.state, "expiring")  # within 60-day horizon
 
     def test_driver_documents_o2m(self):
-        self._doc(fields.Date.to_date(date.today()) + timedelta(days=400))
+        self._doc(fields.Date.today() + timedelta(days=400))
         self.assertEqual(len(self.holder.document_ids), 1)
         self.assertEqual(self.holder.document_ids.state, "valid")
 
     def test_start_blocked_when_critical_expired(self):
-        doc = self._doc(fields.Date.to_date(date.today()) - timedelta(days=1))
+        doc = self._doc(fields.Date.today() - timedelta(days=1))
         doc.critical = True
         with self.assertRaises(UserError):
             self.order.button_start_order()
 
     def test_start_ok_when_no_critical_expired(self):
-        doc = self._doc(fields.Date.to_date(date.today()) + timedelta(days=400))
+        doc = self._doc(fields.Date.today() + timedelta(days=400))
         doc.critical = True
         self.order.button_start_order()
         self.assertTrue(self.order.start_trip)
@@ -81,7 +80,7 @@ class TestTmsDocument(TransactionCase):
                 "res_id": vehicle.id,
                 "doc_type": "insurance",
                 "name": "INS-1",
-                "expiry_date": fields.Date.to_date(date.today()) - timedelta(days=1),
+                "expiry_date": fields.Date.today() - timedelta(days=1),
             }
         )
         doc.critical = True
@@ -90,28 +89,28 @@ class TestTmsDocument(TransactionCase):
             order.button_start_order()
 
     def test_start_ok_when_expired_but_not_critical(self):
-        doc = self._doc(fields.Date.to_date(date.today()) - timedelta(days=1))
+        doc = self._doc(fields.Date.today() - timedelta(days=1))
         doc.critical = False
         self.order.button_start_order()
         self.assertTrue(self.order.start_trip)
 
     def test_start_ok_when_critical_expiring(self):
-        doc = self._doc(fields.Date.to_date(date.today()) + timedelta(days=5))
+        doc = self._doc(fields.Date.today() + timedelta(days=5))
         doc.critical = True
         self.order.button_start_order()
         self.assertTrue(self.order.start_trip)
 
     def test_state_expiring_on_today_boundary(self):
-        d = self._doc(fields.Date.to_date(date.today()))
+        d = self._doc(fields.Date.today())
         self.assertEqual(d.state, "expiring")
 
     def test_res_ref_points_to_holder(self):
-        d = self._doc(fields.Date.to_date(date.today()) + timedelta(days=400))
+        d = self._doc(fields.Date.today() + timedelta(days=400))
         self.assertEqual(d.res_ref, self.holder)
 
     def test_create_document_from_attachment(self):
         attachment = self.env["ir.attachment"].create(
-            {"name": "license.pdf", "datas": base64.b64encode(b"file-content")}
+            {"name": "license.pdf", "raw": b"file-content"}
         )
         result = self.Doc.with_context(
             default_res_model="tms.driver", default_res_id=self.holder.id
@@ -126,14 +125,14 @@ class TestTmsDocument(TransactionCase):
 
     def test_create_document_from_attachment_requires_holder(self):
         attachment = self.env["ir.attachment"].create(
-            {"name": "license.pdf", "datas": base64.b64encode(b"file-content")}
+            {"name": "license.pdf", "raw": b"file-content"}
         )
         with self.assertRaises(UserError):
             self.Doc.create_document_from_attachment(attachment.ids)
 
     def test_create_document_from_attachment_with_holder(self):
         attachment = self.env["ir.attachment"].create(
-            {"name": "insurance.pdf", "datas": base64.b64encode(b"file-content")}
+            {"name": "insurance.pdf", "raw": b"file-content"}
         )
         result = self.Doc.with_context(
             default_res_model="tms.driver", default_res_id=self.holder.id
@@ -146,7 +145,7 @@ class TestTmsDocument(TransactionCase):
         """The web client sends args=[attachment_ids] which call_kw treats as
         record ids (args[0]) unless the method is marked @api.model."""
         attachment = self.env["ir.attachment"].create(
-            {"name": "via-rpc.pdf", "datas": base64.b64encode(b"file-content")}
+            {"name": "via-rpc.pdf", "raw": b"file-content"}
         )
         result = call_kw(
             self.Doc,
@@ -167,14 +166,14 @@ class TestTmsDocument(TransactionCase):
         self.assertEqual(docs.res_id, self.holder.id)
 
     def test_unlink_soft_deletes_document(self):
-        doc = self._doc(fields.Date.to_date(date.today()) - timedelta(days=1))
+        doc = self._doc(fields.Date.today() - timedelta(days=1))
         doc.critical = True
         doc.unlink()
         self.assertFalse(doc.active)
         self.assertNotIn(doc, self.holder.document_ids)
 
     def test_action_soft_delete_archives_and_unblocks_start(self):
-        doc = self._doc(fields.Date.to_date(date.today()) - timedelta(days=1))
+        doc = self._doc(fields.Date.today() - timedelta(days=1))
         doc.critical = True
         with self.assertRaises(UserError):
             self.order.button_start_order()
@@ -203,8 +202,7 @@ class TestTmsDocument(TransactionCase):
                     "res_model": "tms.driver",
                     "doc_type": "license",
                     "name": "LIC-NEW",
-                    "expiry_date": fields.Date.to_date(date.today())
-                    + timedelta(days=400),
+                    "expiry_date": fields.Date.today() + timedelta(days=400),
                 },
             )
         ]
@@ -215,43 +213,41 @@ class TestTmsDocument(TransactionCase):
         self.assertEqual(new_doc.res_id, self.holder.id)
 
     def test_edit_document_fields_via_document_ids(self):
-        doc = self._doc(fields.Date.to_date(date.today()) + timedelta(days=400))
+        doc = self._doc(fields.Date.today() + timedelta(days=400))
         self.holder.document_ids.write(
-            {"critical": True, "expiry_date": fields.Date.to_date(date.today())}
+            {"critical": True, "expiry_date": fields.Date.today()}
         )
         self.assertTrue(doc.critical)
-        self.assertEqual(doc.expiry_date, fields.Date.to_date(date.today()))
+        self.assertEqual(doc.expiry_date, fields.Date.today())
 
     def test_create_logs_message_in_chatter(self):
-        d = self._doc(fields.Date.to_date(date.today()) + timedelta(days=400))
+        d = self._doc(fields.Date.today() + timedelta(days=400))
         self.assertTrue(d.message_ids)
 
     def test_update_tracked_field_logs_message(self):
-        d = self._doc(fields.Date.to_date(date.today()) + timedelta(days=400))
+        d = self._doc(fields.Date.today() + timedelta(days=400))
         self.env.cr.precommit.run()
         before = d.message_ids
         d.write({"critical": True})
         self.env.cr.precommit.run()
         new_messages = d.message_ids - before
         self.assertTrue(new_messages)
-        tracked_fields = new_messages.tracking_value_ids.field_id.name
-        self.assertIn("critical", tracked_fields)
+        self.assertIn("Critical", new_messages[0].body)
 
     def test_update_expiry_logs_message(self):
-        d = self._doc(fields.Date.to_date(date.today()) + timedelta(days=400))
+        d = self._doc(fields.Date.today() + timedelta(days=400))
         self.env.cr.precommit.run()
         before = d.message_ids
-        new_expiry = fields.Date.to_date(date.today()) + timedelta(days=50)
+        new_expiry = fields.Date.today() + timedelta(days=50)
         d.write({"expiry_date": new_expiry})
         self.env.cr.precommit.run()
         new_messages = d.message_ids - before
         self.assertTrue(new_messages)
-        tracked_fields = new_messages.tracking_value_ids.field_id.name
-        self.assertIn("expiry_date", tracked_fields)
+        self.assertIn("Expiry Date", new_messages[0].body)
 
     def test_cannot_delete_document_file_attachment(self):
         attachment = self.env["ir.attachment"].create(
-            {"name": "doc-file.pdf", "datas": base64.b64encode(b"file-content")}
+            {"name": "doc-file.pdf", "raw": b"file-content"}
         )
         self.Doc.with_context(
             default_res_model="tms.driver", default_res_id=self.holder.id
@@ -262,13 +258,13 @@ class TestTmsDocument(TransactionCase):
         self.assertTrue(attachment.exists())
 
     def test_cannot_delete_legacy_document_attachment(self):
-        doc = self._doc(fields.Date.to_date(date.today()) + timedelta(days=400))
+        doc = self._doc(fields.Date.today() + timedelta(days=400))
         file_att = self.env["ir.attachment"].create(
             {
                 "name": "legacy.pdf",
                 "res_model": "tms.document",
                 "res_id": doc.id,
-                "datas": base64.b64encode(b"file-content"),
+                "raw": b"file-content",
             }
         )
         with self.assertRaises(UserError):
@@ -276,15 +272,13 @@ class TestTmsDocument(TransactionCase):
         self.assertTrue(file_att.exists())
 
     def test_can_delete_attachment_not_linked_to_document(self):
-        att = self.env["ir.attachment"].create(
-            {"name": "junk.txt", "datas": base64.b64encode(b"x")}
-        )
+        att = self.env["ir.attachment"].create({"name": "junk.txt", "raw": b"x"})
         att.unlink()
         self.assertFalse(att.exists())
 
     def test_create_document_keeps_source_attachment_on_holder(self):
         attachment = self.env["ir.attachment"].create(
-            {"name": "license.pdf", "datas": base64.b64encode(b"file-content")}
+            {"name": "license.pdf", "raw": b"file-content"}
         )
         self.Doc.with_context(
             default_res_model="tms.driver", default_res_id=self.holder.id
@@ -295,7 +289,7 @@ class TestTmsDocument(TransactionCase):
 
     def test_soft_delete_removes_document_file_from_attachments(self):
         attachment = self.env["ir.attachment"].create(
-            {"name": "license.pdf", "datas": base64.b64encode(b"file-content")}
+            {"name": "license.pdf", "raw": b"file-content"}
         )
         result = self.Doc.with_context(
             default_res_model="tms.driver", default_res_id=self.holder.id
@@ -307,14 +301,10 @@ class TestTmsDocument(TransactionCase):
         self.assertFalse(attachment.exists())
 
     def test_action_replace_file(self):
-        doc = self._doc(fields.Date.to_date(date.today()) + timedelta(days=400))
-        old_file = self.env["ir.attachment"].create(
-            {"name": "old.pdf", "datas": base64.b64encode(b"old")}
-        )
+        doc = self._doc(fields.Date.today() + timedelta(days=400))
+        old_file = self.env["ir.attachment"].create({"name": "old.pdf", "raw": b"old"})
         doc.file_id = old_file
-        new_file = self.env["ir.attachment"].create(
-            {"name": "new.pdf", "datas": base64.b64encode(b"new")}
-        )
+        new_file = self.env["ir.attachment"].create({"name": "new.pdf", "raw": b"new"})
         result = doc.action_replace_file(new_file.id)
         self.assertTrue(result)
         self.assertEqual(doc.file_id, new_file)
@@ -323,17 +313,17 @@ class TestTmsDocument(TransactionCase):
         self.assertEqual(new_file.res_id, self.holder.id)
 
     def test_action_replace_file_without_old_file(self):
-        doc = self._doc(fields.Date.to_date(date.today()) + timedelta(days=400))
+        doc = self._doc(fields.Date.today() + timedelta(days=400))
         self.assertFalse(doc.file_id)
         new_file = self.env["ir.attachment"].create(
-            {"name": "fresh.pdf", "datas": base64.b64encode(b"fresh")}
+            {"name": "fresh.pdf", "raw": b"fresh"}
         )
         doc.action_replace_file(new_file.id)
         self.assertEqual(doc.file_id, new_file)
         self.assertTrue(new_file.exists())
 
     def test_action_replace_file_missing_attachment(self):
-        doc = self._doc(fields.Date.to_date(date.today()) + timedelta(days=400))
+        doc = self._doc(fields.Date.today() + timedelta(days=400))
         with self.assertRaises(UserError):
             doc.action_replace_file(0)
 
@@ -344,7 +334,7 @@ class TestTmsDocument(TransactionCase):
             ).create_document_from_attachment([])
 
     def test_move_document_to_other_holder_via_inverse(self):
-        doc = self._doc(fields.Date.to_date(date.today()) + timedelta(days=400))
+        doc = self._doc(fields.Date.today() + timedelta(days=400))
         vehicle = self._make_vehicle()
         vehicle.document_ids = doc
         self.assertEqual(doc.res_model, "fleet.vehicle")

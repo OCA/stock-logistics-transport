@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
@@ -17,7 +17,7 @@ class TestSecurity(TransactionCase):
                 "res_id": cls.driver.id,
                 "doc_type": "license",
                 "name": "SEC-LIC",
-                "expiry_date": fields.Date.to_date(date.today()) + timedelta(days=365),
+                "expiry_date": fields.Date.today() + timedelta(days=365),
             }
         )
 
@@ -170,7 +170,7 @@ class TestSecurity(TransactionCase):
                 "res_id": self.driver.id,
                 "doc_type": "license",
                 "name": "CRIT-LIC",
-                "expiry_date": fields.Date.to_date(date.today()) - timedelta(days=1),
+                "expiry_date": fields.Date.today() - timedelta(days=1),
                 "critical": True,
             }
         )

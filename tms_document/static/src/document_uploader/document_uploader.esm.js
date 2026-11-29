@@ -35,7 +35,7 @@ export class TmsDocumentUploader extends Component {
                 {
                     name: file.name,
                     mimetype: file.type,
-                    datas: file.data,
+                    raw: file.data,
                 },
             ],
             {context: this._getContext()}
@@ -92,7 +92,7 @@ export class TmsDocumentFileReplace extends Component {
 
     async onFileUploaded(file) {
         const [attachmentId] = await this.orm.create("ir.attachment", [
-            {name: file.name, mimetype: file.type, datas: file.data},
+            {name: file.name, mimetype: file.type, raw: file.data},
         ]);
         this.attachmentId = attachmentId;
     }

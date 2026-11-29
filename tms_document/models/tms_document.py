@@ -8,7 +8,7 @@ from odoo.exceptions import UserError, ValidationError
 
 class TmsDocument(models.Model):
     _name = "tms.document"
-    _inherit = ["mail.thread"]
+    _inherit = "mail.thread"
     _description = "TMS Document"
     _order = "expiry_date asc nulls last"
     _rec_name = "name"
@@ -38,11 +38,10 @@ class TmsDocument(models.Model):
         "Documents without an expiry date are never considered expired.",
         tracking=True,
     )
-    file_id = fields.Many2one("ir.attachment", string="File", ondelete="set null")
+    file_id = fields.Many2one("ir.attachment", ondelete="set null")
     notes = fields.Text(tracking=True)
     company_id = fields.Many2one(
         "res.company",
-        string="Company",
         default=lambda self: self.env.company,
         required=True,
     )
@@ -109,7 +108,7 @@ class TmsDocument(models.Model):
             return int(
                 self.env["ir.config_parameter"]
                 .sudo()
-                .get_param("tms.document.expiry_horizon_days", "30")
+                .get_str("tms.document.expiry_horizon_days", "30")
             )
         except (TypeError, ValueError):
             return 30

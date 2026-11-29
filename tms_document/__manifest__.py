@@ -3,7 +3,7 @@
 {
     "name": "TMS Document",
     "summary": "Generic expiry-tracked document framework for TMS",
-    "version": "19.0.1.0.4",
+    "version": "20.0.1.0.0",
     "license": "AGPL-3",
     "category": "TMS",
     "author": "Volkan Taşçı, Odoo Community Association (OCA)",
@@ -15,8 +15,7 @@
     "depends": ["tms"],
     "data": [
         "security/res_groups.xml",
-        "security/ir.model.access.csv",
-        "security/ir_rules.xml",
+        "security/ir.access.csv",
         "data/ir_config_parameter.xml",
         "views/tms_document_views.xml",
         "views/tms_driver_views.xml",
