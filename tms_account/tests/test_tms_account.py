@@ -1,22 +1,36 @@
 # Copyright (C) 2026 Gray Matter Logic (<https://www.graymatterlogic.com>).
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from odoo import Command
+
 from odoo.addons.base.tests.common import BaseCommon
 
 
 class TestTMSAccountCommon(BaseCommon):
+    _test_user_groups = (
+        "account.group_account_manager",
+        "analytic.group_analytic_accounting",
+        "base.group_system",
+        "fleet.fleet_group_manager",
+        "hr.group_hr_user",
+        "hr_expense.group_hr_expense_manager",
+        "product.group_product_manager",
+        "purchase.group_purchase_manager",
+        "sales_team.group_sale_manager",
+        "tms.group_tms_admin",
+        "tms.group_tms_route",
+    )
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
         cls.analytic_group = cls.env.ref("analytic.group_analytic_accounting")
         cls.tms_user_group = cls.env.ref("tms.group_tms_user")
+        cls.tms_admin_group = cls.env.ref("tms.group_tms_admin")
         cls.route_group = cls.env.ref("tms.group_tms_route")
         cls.route_plan_group = cls.env.ref("tms_account.group_tms_route_analytic_plan")
         cls.order_plan_group = cls.env.ref("tms_account.group_tms_order_analytic_plan")
-        cls.env.user.group_ids = [
-            (6, 0, [cls.analytic_group.id, cls.tms_user_group.id, cls.route_group.id])
-        ]
         cls.route_plan = cls.env.ref("tms_account.tms_route_analytic_plan")
         cls.order_plan = cls.env.ref("tms_account.tms_order_analytic_plan")
         cls.origin = cls.env["res.partner"].create(
@@ -79,7 +93,7 @@ class TestTMSAccountCommon(BaseCommon):
 
 class TestTMSRouteAccount(TestTMSAccountCommon):
     def test_route_analytic_account_auto_creation(self):
-        self.env.user.group_ids = [(4, self.route_plan_group.id)]
+        self.env.user.group_ids = [Command.link(self.route_plan_group.id)]
         route = self.env["tms.route"].create(
             {
                 "name": "Route B",
@@ -94,10 +108,12 @@ class TestTMSRouteAccount(TestTMSAccountCommon):
         # Plan group granted without analytic accounting access: the route
         # must be created without an analytic account, not crash.
         self.env.user.group_ids = [
-            (
-                6,
-                0,
-                [self.route_plan_group.id, self.tms_user_group.id, self.route_group.id],
+            Command.set(
+                [
+                    self.route_plan_group.id,
+                    self.tms_admin_group.id,
+                    self.route_group.id,
+                ],
             )
         ]
         route = self.env["tms.route"].create(
@@ -117,7 +133,7 @@ class TestTMSRouteAccount(TestTMSAccountCommon):
 class TestTMSOrderAccount(TestTMSAccountCommon):
     def test_trip_analytic_account_auto_creation(self):
         self.env.user.group_ids = [
-            (4, self.order_plan_group.id),
+            Command.link(self.order_plan_group.id),
         ]
         trip = self._create_trip()
         self.assertTrue(trip.analytic_account_id)
@@ -129,7 +145,7 @@ class TestTMSOrderAccount(TestTMSAccountCommon):
         self.assertEqual(trip.total_revenue, 150)
 
     def test_action_view_analytic_account(self):
-        self.env.user.group_ids = [(4, self.order_plan_group.id)]
+        self.env.user.group_ids = [Command.link(self.order_plan_group.id)]
         trip = self._create_trip()
         action = trip.action_view_analytic_account()
         self.assertEqual(action["res_model"], "account.analytic.account")
@@ -149,7 +165,7 @@ class TestTMSOrderAccount(TestTMSAccountCommon):
 
 class TestAccountAnalyticLine(TestTMSAccountCommon):
     def test_analytic_line_updates_trip_totals(self):
-        self.env.user.group_ids = [(4, self.order_plan_group.id)]
+        self.env.user.group_ids = [Command.link(self.order_plan_group.id)]
         trip = self._create_trip()
         column = self.order_plan._column_name()
         self.env["account.analytic.line"].create(
@@ -162,7 +178,7 @@ class TestAccountAnalyticLine(TestTMSAccountCommon):
         self.assertEqual(trip.total_income, 100)
 
     def test_analytic_line_updates_route_totals(self):
-        self.env.user.group_ids = [(4, self.route_plan_group.id)]
+        self.env.user.group_ids = [Command.link(self.route_plan_group.id)]
         route = self.env["tms.route"].create(
             {
                 "name": "Route C",
@@ -210,12 +226,12 @@ class TestAccountMoveTMS(TestTMSAccountCommon):
 class TestResConfigSettings(TestTMSAccountCommon):
     def test_get_and_set_analytic_plans(self):
         settings = self.env["res.config.settings"].create({})
-        settings.tms_analytic_plan = [(6, 0, [self.route_plan.id])]
+        settings.tms_analytic_plan = [Command.set([self.route_plan.id])]
         settings.execute()
         stored = (
             self.env["ir.config_parameter"]
             .sudo()
-            .get_param("tms_account.tms_analytic_plan_ids")
+            .get_str("tms_account.tms_analytic_plan_ids", default="[]")
         )
         self.assertIn(str(self.route_plan.id), stored)
         settings2 = self.env["res.config.settings"].create({})
@@ -224,7 +240,9 @@ class TestResConfigSettings(TestTMSAccountCommon):
 
     def test_compute_analytic_plan_groups(self):
         settings = self.env["res.config.settings"].create({})
-        settings.tms_analytic_plan = [(6, 0, [self.route_plan.id, self.order_plan.id])]
+        settings.tms_analytic_plan = [
+            Command.set([self.route_plan.id, self.order_plan.id])
+        ]
         settings._compute_tms_analytic_groups()
         self.assertTrue(settings.group_tms_route_analytic_plan)
         self.assertTrue(settings.group_tms_order_analytic_plan)
@@ -280,7 +298,7 @@ class TestResConfigSettingsNoAccount(TestTMSAccountCommon):
         stored = (
             self.env["ir.config_parameter"]
             .sudo()
-            .get_param("tms_account.tms_analytic_plan_ids")
+            .get_str("tms_account.tms_analytic_plan_ids", default="[]")
         )
         self.assertIn(str(self.route_plan.id), stored)
         self.assertIn(str(self.order_plan.id), stored)
@@ -293,7 +311,7 @@ class TestResConfigSettingsNoAccount(TestTMSAccountCommon):
         stored_after = (
             self.env["ir.config_parameter"]
             .sudo()
-            .get_param("tms_account.tms_analytic_plan_ids")
+            .get_str("tms_account.tms_analytic_plan_ids", default="[]")
         )
         self.assertIn(str(self.route_plan.id), stored_after)
         self.assertIn(str(self.order_plan.id), stored_after)
@@ -663,6 +681,33 @@ class TestPurchaseOrderLineEdgeCases(TestTMSAccountCommon):
         line._onchange_trip_id()
         self.assertTrue(line.analytic_distribution)
 
+    def test_default_analytic_distribution_with_route_and_trip(self):
+        self.env.user.group_ids = [
+            (4, self.route_plan_group.id),
+            (4, self.order_plan_group.id),
+        ]
+        route_aa = self.env["account.analytic.account"].create(
+            {"name": "Route PO Multi", "plan_id": self.route_plan.id}
+        )
+        self.route.analytic_account_id = route_aa
+        trip = self._create_trip(route_id=self.route.id)
+        purchase = self.env["purchase.order"].create(
+            {"partner_id": self.partner.id, "trip_id": trip.id}
+        )
+        line = self.env["purchase.order.line"].create(
+            {
+                "order_id": purchase.id,
+                "name": "Service",
+                "product_qty": 1,
+                "price_unit": 50,
+            }
+        )
+        distribution = line._default_analytic_distribution()
+        expected_key = f"{route_aa.id},{trip.analytic_account_id.id}"
+        self.assertEqual(distribution, {expected_key: 100})
+        line.analytic_distribution = distribution
+        self.assertEqual(line.analytic_distribution, {expected_key: 100})
+
 
 class TestAccountAnalyticLineExpense(TestTMSAccountCommon):
     def test_analytic_line_negative_amount_on_trip(self):
@@ -817,3 +862,7 @@ class TestTMSOrderInvoicing(TestTMSAccountCommon):
         trip.sale_id = sale
         distribution = trip._default_analytic_distribution()
         self.assertTrue(distribution)
+        sale.action_confirm()
+        invoice = sale._create_invoices()
+        trip._assign_analytic_accounts(invoice)
+        self.assertEqual(invoice.invoice_line_ids.analytic_distribution, distribution)

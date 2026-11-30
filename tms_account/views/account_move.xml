@@ -11,13 +11,16 @@
                     name="action_view_tms_orders"
                     type="object"
                     class="oe_stat_button"
-                    icon="fa-truck"
+                    icon="local_shipping"
                     groups="tms.group_tms_user"
                     string="TMS Trip"
                     invisible="not has_tms_order"
                 />
             </div>
-            <xpath expr="//list//field[@name='name']" position="after">
+            <xpath
+                expr="//list//column[@name='product_and_description']"
+                position="after"
+            >
                 <field
                     name="tms_factor"
                     string="Factor"

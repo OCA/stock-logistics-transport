@@ -58,7 +58,7 @@ class ResConfigSettings(models.TransientModel):
         res = super().get_values()
         if self.env.user.has_group("analytic.group_analytic_accounting"):
             parameter = self.env["ir.config_parameter"].sudo()
-            tms_analytic_plan_ids = parameter.get_param(
+            tms_analytic_plan_ids = parameter.get_str(
                 "tms_account.tms_analytic_plan_ids", default="[]"
             )
             tms_analytic_plan_ids = ast.literal_eval(tms_analytic_plan_ids)
@@ -80,8 +80,9 @@ class ResConfigSettings(models.TransientModel):
         res = super().set_values()
         if self.env.user.has_group("analytic.group_analytic_accounting"):
             parameter = self.env["ir.config_parameter"].sudo()
-            parameter.set_param(
-                "tms_account.tms_analytic_plan_ids", self.tms_analytic_plan.ids
+            parameter.set_str(
+                "tms_account.tms_analytic_plan_ids",
+                str(self.tms_analytic_plan.ids),
             )
         return res
 
@@ -91,7 +92,7 @@ class ResConfigSettings(models.TransientModel):
         order_plan_ref = self.env.ref("tms_account.tms_order_analytic_plan")
         parameter = self.env["ir.config_parameter"].sudo()
         stored_ids = ast.literal_eval(
-            parameter.get_param("tms_account.tms_analytic_plan_ids", default="[]")
+            parameter.get_str("tms_account.tms_analytic_plan_ids", default="[]")
         )
         for record in self:
             record.group_tms_route_analytic_plan = False

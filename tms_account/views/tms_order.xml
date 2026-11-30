@@ -9,7 +9,7 @@
                     name="action_view_invoices"
                     type="object"
                     class="oe_stat_button"
-                    icon="fa-pencil-square-o"
+                    icon="receipt_long"
                     invisible="invoice_count == 0"
                     groups="account.group_account_invoice"
                 >
@@ -19,7 +19,7 @@
                     name="action_view_bills"
                     type="object"
                     class="oe_stat_button"
-                    icon="fa-file-text-o"
+                    icon="description"
                     invisible="bill_count == 0"
                     groups="account.group_account_invoice"
                 >
@@ -29,7 +29,7 @@
                     name="action_view_analytic_account"
                     type="object"
                     class="oe_stat_button"
-                    icon="fa-bar-chart"
+                    icon="bar_chart"
                     invisible="not analytic_account_id"
                     groups="analytic.group_analytic_accounting"
                 >

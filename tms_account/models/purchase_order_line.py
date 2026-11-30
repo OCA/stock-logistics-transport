@@ -35,6 +35,6 @@ class PurchaseOrderLine(models.Model):
                 analytic_account_ids.append(str(analytic_account_id))
 
         if analytic_account_ids:
-            distribution[", ".join(analytic_account_ids)] = 100
+            distribution[",".join(analytic_account_ids)] = 100
 
         return distribution

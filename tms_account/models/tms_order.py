@@ -118,7 +118,7 @@ class TMSOrder(models.Model):
 
         analytic_account_ids = list(set(analytic_account_ids))
         if analytic_account_ids:
-            distribution[", ".join(analytic_account_ids)] = 100
+            distribution[",".join(analytic_account_ids)] = 100
 
         return distribution
 
