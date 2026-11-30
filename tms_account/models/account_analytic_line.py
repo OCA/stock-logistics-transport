@@ -20,7 +20,7 @@ class AccountAnalyticLine(models.Model):
             amount = sudo_line.amount
             if route_plan:
                 route_column = route_plan._column_name()
-                if route_column in vals and vals[route_column]:
+                if vals.get(route_column):
                     account = sudo_line[route_column]
                     for route in account.route_id:
                         if amount < 0:
@@ -29,7 +29,7 @@ class AccountAnalyticLine(models.Model):
                             route.total_income += amount
             if order_plan:
                 order_column = order_plan._column_name()
-                if order_column in vals and vals[order_column]:
+                if vals.get(order_column):
                     account = sudo_line[order_column]
                     for trip in account.trip_id:
                         if amount < 0:
