@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="tms.demo_order_1" model="tms.order">
         <field name="vehicle_id" ref="fleet.vehicle_1" />

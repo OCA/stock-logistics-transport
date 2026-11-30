@@ -54,12 +54,11 @@ class SaleOrder(models.Model):
         new_tms_orders = self.env["tms.order"]
 
         for line in new_tms_sol:
-            for i in range(int(line.product_uom_qty) - len(line.tms_order_ids)):
+            for _i in range(int(line.product_uom_qty) - len(line.tms_order_ids)):
                 vals = line._prepare_line_tms_values(line)
                 tms_by_line = self.env["tms.order"].sudo().create(vals)
                 line.write({"tms_order_ids": [(4, tms_by_line.id)]})
                 new_tms_orders |= tms_by_line
-                i = i  # pre-commit
 
         return new_tms_orders
 
@@ -68,9 +67,11 @@ class SaleOrder(models.Model):
         new_tms_orders = self.env["tms.order"]
 
         new_tms_line_sol = self.order_line.filtered(
-            lambda L: L.has_trip_product
-            and len(L.tms_order_ids) != L.product_uom_qty
-            and len(L.tms_order_ids) < L.product_uom_qty
+            lambda L: (
+                L.has_trip_product
+                and len(L.tms_order_ids) != L.product_uom_qty
+                and len(L.tms_order_ids) < L.product_uom_qty
+            )
         )
 
         new_tms_orders |= self._tms_generate_line_tms_orders(new_tms_line_sol)
@@ -152,11 +153,13 @@ class SaleOrder(models.Model):
                 trips_to_delete.unlink()
 
         for line in self.order_line:
-            if line.id in initial_quantities:
-                if line.product_uom_qty < initial_quantities[line.id]:
-                    trips_to_delete = line.tms_order_ids[:1]
-                    if trips_to_delete:
-                        trips_to_delete.unlink()
+            if (
+                line.id in initial_quantities
+                and line.product_uom_qty < initial_quantities[line.id]
+            ):
+                trips_to_delete = line.tms_order_ids[:1]
+                if trips_to_delete:
+                    trips_to_delete.unlink()
 
     def _refresh_tms_trip_lines(self):
         self.order_line._compute_sale_order_line_tms()

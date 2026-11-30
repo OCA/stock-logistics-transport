@@ -1,7 +1,9 @@
 # Copyright (C) 2026 Open Source Integrators
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from datetime import datetime, timedelta
+from datetime import timedelta
+
+from odoo import fields
 
 from odoo.addons.base.tests.common import BaseCommon
 
@@ -36,7 +38,7 @@ class TestTmsSale(BaseCommon):
         )
         cls.env.flush_all()
         cls.trip_product = cls.trip_template.product_variant_ids[0]
-        cls.start = datetime.now()
+        cls.start = fields.Datetime.now()
         cls.end = cls.start + timedelta(hours=2)
 
     def _create_sale_order_line_vals(self):

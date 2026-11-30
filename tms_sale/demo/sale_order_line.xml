@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo noupdate="1">
     <record id="demo_tms_sale_order_line_trip" model="sale.order.line">
         <field name="order_id" ref="demo_tms_sale_order" />
@@ -5,7 +6,7 @@
             name="product_id"
             search="[('product_tmpl_id', '=', ref('tms_product.product_tms_trip_service'))]"
         />
-        <field name="product_uom_qty">1</field>
+        <field name="product_uom_qty" eval="1" />
         <field name="tms_origin_id" ref="tms.demo_location_3" />
         <field name="tms_destination_id" ref="tms.demo_location_4" />
         <field name="tms_scheduled_date_start">2026-07-15 08:00:00</field>
@@ -18,7 +19,7 @@
             name="product_id"
             search="[('product_tmpl_id', '=', ref('tms_product.product_tms_seat_service'))]"
         />
-        <field name="product_uom_qty">1</field>
+        <field name="product_uom_qty" eval="1" />
         <field name="tms_trip_ticket_id" ref="tms.demo_order_1" />
     </record>
 </odoo>

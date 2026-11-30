@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="fleet.vehicle_1" model="fleet.vehicle">
         <field name="operation">passenger</field>

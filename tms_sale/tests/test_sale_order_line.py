@@ -1,9 +1,10 @@
 # Copyright (C) 2026 Open Source Integrators
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 from unittest.mock import PropertyMock, patch
 
+from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.service.model import call_kw
 
@@ -23,7 +24,7 @@ class TestSaleOrderLineTms(BaseCommon):
         cls.destination = cls.env["res.partner"].create(
             {"name": "Destination", "tms_location": True}
         )
-        cls.start = datetime.now()
+        cls.start = fields.Datetime.now()
         cls.end = cls.start + timedelta(hours=2)
         cls.trip_template = cls.env["product.template"].create(
             {"name": "Trip Service", "type": "service", "list_price": 100.0}

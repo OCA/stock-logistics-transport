@@ -143,11 +143,9 @@ class SaleOrderLine(models.Model):
             if (
                 record.product_template_id.type == "service"
                 and record.product_template_id.trip_product_type == "seat"
+                and not record.tms_trip_ticket_id
             ):
-                if not record.tms_trip_ticket_id:
-                    raise ValidationError(
-                        self.env._("A ticket isn't assigned to a trip")
-                    )
+                raise ValidationError(self.env._("A ticket isn't assigned to a trip"))
 
     def _prepare_tms_values(self, **kwargs):
         """

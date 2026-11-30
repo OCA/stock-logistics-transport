@@ -1,7 +1,9 @@
 # Copyright (C) 2026 Open Source Integrators
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from datetime import datetime, timedelta
+from datetime import timedelta
+
+from odoo import fields
 
 from odoo.addons.base.tests.common import BaseCommon
 
@@ -23,7 +25,7 @@ class TestTmsSaleWizard(BaseCommon):
             {"name": "Trip", "type": "service", "list_price": 50.0}
         )
         cls.trip_template.write({"tms_trip": True, "trip_product_type": "trip"})
-        cls.start = datetime.now()
+        cls.start = fields.Datetime.now()
         cls.end = cls.start + timedelta(hours=1)
 
     def _create_trip_line(self, state="draft"):
