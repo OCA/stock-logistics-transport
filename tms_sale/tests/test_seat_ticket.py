@@ -7,6 +7,13 @@ from odoo.addons.base.tests.common import BaseCommon
 
 
 class TestSeatTicket(BaseCommon):
+    _test_user_groups = (
+        "fleet.fleet_group_manager",
+        "product.group_product_manager",
+        "sales_team.group_sale_manager",
+        "tms.group_tms_admin",
+    )
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

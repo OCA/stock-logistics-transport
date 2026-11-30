@@ -10,13 +10,16 @@
                     type="object"
                     name="action_view_tms_order"
                     class="oe_stat_button"
-                    icon="fa-truck"
+                    icon="local_shipping"
                     invisible="tms_order_count == 0"
                 >
                     <field name="tms_order_count" widget="statinfo" string="Trips" />
                 </button>
             </xpath>
-            <xpath expr="//list//field[@name='name']" position="after">
+            <xpath
+                expr="//list//column[@name='product_and_description']"
+                position="after"
+            >
                 <field name="tms_factor" string="Factor" />
                 <field name="tms_factor_uom" string="Factor UoM" />
                 <field name="has_trip_product" column_invisible="1" />

@@ -1,5 +1,6 @@
-import {SaleOrderLineProductField} from "@sale/js/sale_product_field";
-import {x2ManyCommands} from "@web/core/orm_service";
+import {SaleLabelTextField} from "@sale/js/sale_label_text/sale_label_text";
+import {SaleOrderLineProductField} from "@sale/js/sale_product_field/sale_product_field";
+import {x2ManyCommands} from "@web/core/orm_plugin";
 import {useService} from "@web/core/utils/hooks";
 import {patch} from "@web/core/utils/patch";
 
@@ -30,7 +31,7 @@ export function configuratorResult(closeInfo, key) {
     return closeInfo[key] || null;
 }
 
-patch(SaleOrderLineProductField.prototype, {
+const tmsSaleProductMixin = () => ({
     setup() {
         super.setup(...arguments);
         this.action = useService("action");
@@ -173,3 +174,6 @@ patch(SaleOrderLineProductField.prototype, {
         });
     },
 });
+
+patch(SaleLabelTextField.prototype, tmsSaleProductMixin());
+patch(SaleOrderLineProductField.prototype, tmsSaleProductMixin());

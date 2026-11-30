@@ -12,6 +12,13 @@ from odoo.addons.base.tests.common import BaseCommon
 
 
 class TestSaleOrderLineTms(BaseCommon):
+    _test_user_groups = (
+        "fleet.fleet_group_manager",
+        "product.group_product_manager",
+        "sales_team.group_sale_manager",
+        "tms.group_tms_admin",
+    )
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -177,6 +184,7 @@ class TestSaleOrderLineTms(BaseCommon):
             )
 
     def test_write_through_rpc(self):
+        self.env = self.env(su=True)
         order = self.env["sale.order"].create({"partner_id": self.partner.id})
         line = self.env["sale.order.line"].create(
             {"order_id": order.id, "product_id": self.trip_product.id}
