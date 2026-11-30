@@ -1,0 +1,5 @@
+odoo-addon-tms @ git+https://github.com/OCA/stock-logistics-transport@refs/pull/274/head#subdirectory=tms
+odoo-addon-tms_product @ git+https://github.com/OCA/stock-logistics-transport@refs/pull/275/head#subdirectory=tms_product
+odoo-addon-tms_expense @ git+https://github.com/OCA/stock-logistics-transport@refs/pull/276/head#subdirectory=tms_expense
+odoo-addon-tms_purchase @ git+https://github.com/OCA/stock-logistics-transport@refs/pull/277/head#subdirectory=tms_purchase
+odoo-addon-tms_sale @ git+https://github.com/OCA/stock-logistics-transport@refs/pull/280/head#subdirectory=tms_sale
