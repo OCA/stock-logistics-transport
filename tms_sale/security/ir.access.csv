@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_sale_order_tms_user,sale.order.tms.user,sale.order,tms.group_tms_user,r,
+access_sale_order_tms_admin,sale.order.tms.admin,sale.order,tms.group_tms_admin,crud,
+access_sale_order_line_trip_tms_user,sale.order.line.trip.tms.user,sale.order.line.trip,tms.group_tms_user,r,
+access_sale_order_line_trip_tms_admin,sale.order.line.trip.tms.admin,sale.order.line.trip,tms.group_tms_admin,crud,
+access_seat_ticket_tms_user,seat.ticket.tms.user,seat.ticket,tms.group_tms_user,r,
+access_seat_ticket_tms_admin,seat.ticket.tms.admin,seat.ticket,tms.group_tms_admin,crud,
+access_sale_order_line_seat_ticket_tms_user,sale.order.line.seat.ticket.tms.user,seat.ticket.line,tms.group_tms_user,r,
+access_sale_order_line_seat_ticket_tms_admin,sale.order.line.seat.ticket.tms.admin,seat.ticket.line,tms.group_tms_admin,crud,
