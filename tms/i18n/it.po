@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-11-15 14:46+0000\n"
+"PO-Revision-Date: 2026-12-08 15:46+0000\n"
 "Last-Translator: mymage <stefano.consolaro@mymage.it>\n"
 "Language-Team: none\n"
 "Language: it\n"
@@ -577,7 +577,7 @@ msgstr "Equipaggio attivo"
 #. module: tms
 #: model:ir.model.fields,field_description:tms.field_tms_order__crew_ids_domain
 msgid "Crew Ids Domain"
-msgstr "Dominio IDs equipaggio"
+msgstr "Dominio ID equipaggio"
 
 #. module: tms
 #: model_terms:ir.ui.view,arch_db:tms.tms_crew_view_form
@@ -799,7 +799,7 @@ msgstr "ID autista"
 #. module: tms
 #: model:ir.model.fields,field_description:tms.field_tms_order__driver_ids_domain
 msgid "Driver Ids Domain"
-msgstr "Dominio IDs autista"
+msgstr "Dominio ID autista"
 
 #. module: tms
 #: model:ir.model.fields,field_description:tms.field_tms_driver__driver_license_expiration_date
@@ -2572,7 +2572,7 @@ msgstr "Veicolo"
 #. module: tms
 #: model:ir.model.fields,field_description:tms.field_tms_order__vehicle_ids_domain
 msgid "Vehicle Ids Domain"
-msgstr "Dominio IDs veicolo"
+msgstr "Dominio ID veicolo"
 
 #. module: tms
 #: model:ir.model.fields,field_description:tms.field_res_config_settings__vehicle_insurance_security_days
