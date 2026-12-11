@@ -172,7 +172,6 @@
                             string="Loading Progress"
                             class="oe_stat_button"
                             icon="fa-tasks"
-                            states="in_progress"
                             attrs="{'invisible': ['|', '|', ('shipment_type', '!=', 'outgoing'), ('loaded_picking_ids', '=', []), ('state', '!=', 'in_progress')]}"
                         />
                         <button
