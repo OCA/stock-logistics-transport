@@ -78,8 +78,8 @@
                     role="alert"
                     attrs="{'invisible': [('state', '!=', 'error')]}"
                 >
-                    <field name="error_message" />
-                    </div>
+                    <field name="error_message" readonly="1" />
+                </div>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button
