@@ -8,12 +8,13 @@
         <field name="arch" type="xml">
             <form string="Plan in Shipment Advice">
                 <sheet>
-                    <strong style="color: red;">
-                        <field
-                            name="warning"
-                            attrs="{'invisible': [('warning', '=', False)]}"
-                        />
-                    </strong>
+                    <div
+                        class="alert alert-warning"
+                        role="alert"
+                        attrs="{'invisible': [('warning', '=', False)]}"
+                    >
+                        <field name="warning" />
+                    </div>
                     <group
                         name="pickings"
                         attrs="{'invisible': [('picking_ids', '=', [])]}"

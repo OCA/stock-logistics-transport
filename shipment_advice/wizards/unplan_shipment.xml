@@ -7,12 +7,13 @@
         <field name="model">wizard.unplan.shipment</field>
         <field name="arch" type="xml">
             <form string="Unplan from Shipment Advice">
-                <strong style="color: red;">
-                    <field
-                        name="warning"
-                        attrs="{'invisible': [('warning', '=', False)]}"
-                    />
-                </strong>
+                <div
+                    class="alert alert-warning"
+                    role="alert"
+                    attrs="{'invisible': [('warning', '=', False)]}"
+                >
+                    <field name="warning" />
+                </div>
                 <group
                     name="pickings"
                     attrs="{'invisible': [('picking_ids', '=', [])]}"
