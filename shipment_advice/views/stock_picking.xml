@@ -38,6 +38,7 @@
                 <field
                     name="shipment_advice_id"
                     attrs="{'column_invisible': [('parent.picking_type_code', 'not in', ['incoming', 'outgoing'])]}"
+                    domain="[('state', 'not in', ('in_process', 'cancel', 'done'))]"
                     optional="show"
                 />
             </xpath>
