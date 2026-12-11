@@ -232,7 +232,7 @@
                             name="loaded_move_lines_without_package"
                             attrs="{'invisible': [('state', 'in', ('draft', 'confirmed'))]}"
                         >
-                            <span class="o_horizontal_separator">Bulk content</span>
+                            <h2>Bulk content</h2>
                             <field
                                 name="loaded_move_line_without_package_ids"
                                 widget="many2many"
@@ -249,7 +249,7 @@
                                     <field name="state" />
                                 </tree>
                             </field>
-                            <span class="o_horizontal_separator">Package content</span>
+                            <h2>Package content</h2>
                             <field
                                 name="loaded_package_level_ids"
                                 nolabel="1"
