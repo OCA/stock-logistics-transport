@@ -229,7 +229,7 @@
                         <page
                             string="Lading"
                             name="loaded_move_lines_without_package"
-                            attrs="{'invisible': [('state', 'in', ('draft', 'confirmed'))]}"
+                            attrs="{'invisible': ['|', ('state', 'in', ('draft', 'confirmed')), ('shipment_type', '!=', 'outgoing')]}"
                         >
                             <h2>Bulk content</h2>
                             <field
