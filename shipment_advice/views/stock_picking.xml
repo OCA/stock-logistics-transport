@@ -7,7 +7,7 @@
         <field name="model">stock.picking</field>
         <field name="inherit_id" ref="stock.view_picking_form" />
         <field name="arch" type="xml">
-            <header position="inside">
+            <xpath expr="//button[@name='button_validate']" position="after">
                 <field name="is_fully_loaded_in_shipment" invisible="1" />
                 <button
                     name="button_plan_in_shipment"
@@ -30,7 +30,7 @@
                     class="btn-primary"
                     attrs="{'invisible': ['|', '|', ('is_fully_loaded_in_shipment', '=', False), ('picking_type_code', '!=', 'outgoing'), ('state', 'in', ('cancel', 'done'))]}"
                 />
-            </header>
+            </xpath>
             <xpath
                 expr="//field[@name='move_ids_without_package']/tree/button[@name='action_show_details']"
                 position="before"
