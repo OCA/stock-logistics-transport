@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-05-23 18:47+0000\n"
+"PO-Revision-Date: 2026-12-14 16:47+0000\n"
 "Last-Translator: Pablo Castelo <pablocv@gmx.es>\n"
 "Language-Team: none\n"
 "Language: gl\n"
@@ -14,7 +14,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.15.2\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: shipment_advice_planner_toursolver
 #: model_terms:ir.ui.view,arch_db:shipment_advice_planner_toursolver.toursolver_backend_form_view
@@ -39,19 +39,27 @@ msgstr "Activo"
 
 #. module: shipment_advice_planner_toursolver
 #: model_terms:ir.ui.view,arch_db:shipment_advice_planner_toursolver.toursolver_backend_form_view
+#, fuzzy
 msgid ""
 "Add additional properties added to each item of the orders field of the "
 "optimization request for route calculation by TourSolver.\n"
 "                                You can check the"
 msgstr ""
+"Engada propiedades adicionais a cada elemento do campo orders da solicitude "
+"de optimización para o cálculo de rutas mediante TourSolver.\n"
+"                                Pode consultar a"
 
 #. module: shipment_advice_planner_toursolver
 #: model_terms:ir.ui.view,arch_db:shipment_advice_planner_toursolver.toursolver_backend_form_view
+#, fuzzy
 msgid ""
 "Add additional properties to the options field of the optimization request "
 "for route calculation by TourSolver.\n"
 "                                You can check the"
 msgstr ""
+"Engada propiedades adicionais ao campo options da solicitude de optimización "
+"para o cálculo de rutas mediante TourSolver.\n"
+"                                Pode consultar a"
 
 #. module: shipment_advice_planner_toursolver
 #: model_terms:ir.ui.view,arch_db:shipment_advice_planner_toursolver.toursolver_resource_form_view
@@ -64,8 +72,9 @@ msgstr ""
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_backend__api_key
+#, fuzzy
 msgid "Api Key"
-msgstr ""
+msgstr "Clave da API"
 
 #. module: shipment_advice_planner_toursolver
 #: model_terms:ir.ui.view,arch_db:shipment_advice_planner_toursolver.toursolver_backend_form_view
@@ -76,8 +85,9 @@ msgstr "Arquivado"
 #. module: shipment_advice_planner_toursolver
 #: model:ir.ui.menu,name:shipment_advice_planner_toursolver.toursolver_backend_menu
 #: model_terms:ir.ui.view,arch_db:shipment_advice_planner_toursolver.res_config_settings_form_view
+#, fuzzy
 msgid "Backend"
-msgstr ""
+msgstr "Backend"
 
 #. module: shipment_advice_planner_toursolver
 #: model_terms:ir.ui.view,arch_db:shipment_advice_planner_toursolver.toursolver_task_form_view
@@ -106,8 +116,9 @@ msgstr "Axustes de configuración"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_backend__connection_timeout
+#, fuzzy
 msgid "Connection Timeout"
-msgstr ""
+msgstr "Tempo de espera de conexión"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model,name:shipment_advice_planner_toursolver.model_res_partner
@@ -117,8 +128,9 @@ msgstr "Contacto"
 
 #. module: shipment_advice_planner_toursolver
 #: model_terms:ir.ui.view,arch_db:shipment_advice_planner_toursolver.shipment_advice_view_form
+#, fuzzy
 msgid "Create TourSolver Task"
-msgstr ""
+msgstr "Crear tarefa de TourSolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_backend__create_uid
@@ -160,12 +172,13 @@ msgstr ""
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,help:shipment_advice_planner_toursolver.field_toursolver_backend__resource_default_work_penalty
+#, fuzzy
 msgid ""
 "Default value for the cost of a resource working for an hour. Can be "
 "specified on resource level using `travelPenalty`option"
 msgstr ""
-"Valor predeterminado para o custo dun recurso que traballa durante unha "
-"hora. Pódese especificar a nivel de recurso usando a opción `travelPenalty"
+"Valor predeterminado do custo dun recurso que traballa durante unha hora. "
+"Pódese especificar a nivel de recurso usando a opción `travelPenalty`"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_backend__definition_id
@@ -200,18 +213,21 @@ msgstr "Nome a mostrar"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_shipment_advice__toursolver_travel_distance_uom
+#, fuzzy
 msgid "Distance UoM"
-msgstr ""
+msgstr "UdM de distancia"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,help:shipment_advice_planner_toursolver.field_shipment_advice__toursolver_travel_distance
+#, fuzzy
 msgid "Distance to travel for the delivery in Km"
-msgstr ""
+msgstr "Distancia a percorrer para a entrega en km"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_shipment_advice__toursolver_travel_distance_uom_name
+#, fuzzy
 msgid "Distance unit of measure label"
-msgstr ""
+msgstr "Etiqueta da unidade de medida da distancia"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_task__dock_id
@@ -230,8 +246,9 @@ msgstr "Borrador"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,help:shipment_advice_planner_toursolver.field_shipment_advice__toursolver_travel_duration
+#, fuzzy
 msgid "Driving time for the travel, excluding the time spent at each stop"
-msgstr ""
+msgstr "Tempo de condución da viaxe, excluíndo o tempo empregado en cada parada"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,help:shipment_advice_planner_toursolver.field_toursolver_backend__duration
@@ -323,8 +340,9 @@ msgstr "En progreso"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_shipment_advice__is_create_toursolver_task_allowed
+#, fuzzy
 msgid "Is Create Toursolver Task Allowed"
-msgstr ""
+msgstr "Permítese crear tarefa de Toursolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_backend____last_update
@@ -367,18 +385,21 @@ msgstr "Nome"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_shipment_advice__toursolver_nbr_tours
+#, fuzzy
 msgid "Number of Tours"
-msgstr ""
+msgstr "Número de rutas"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,help:shipment_advice_planner_toursolver.field_shipment_advice__toursolver_nbr_visits
+#, fuzzy
 msgid "Number of delivery stops in the tours"
-msgstr ""
+msgstr "Número de paradas de entrega nas rutas"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_shipment_advice__toursolver_nbr_visits
+#, fuzzy
 msgid "Number of visits"
-msgstr ""
+msgstr "Número de visitas"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_backend__duration
@@ -392,26 +413,31 @@ msgstr "Opcións"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_request_props_definition__options_definition
+#, fuzzy
 msgid "Options Definition"
-msgstr ""
+msgstr "Definición de opcións"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_request_props_definition__orders_definition
+#, fuzzy
 msgid "Orders Definition"
-msgstr ""
+msgstr "Definición de pedidos"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_backend__rqst_orders_properties
+#, fuzzy
 msgid "Orders Properties"
-msgstr ""
+msgstr "Propiedades dos pedidos"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_backend__organization
+#, fuzzy
 msgid "Organization"
-msgstr ""
+msgstr "Organización"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,help:shipment_advice_planner_toursolver.field_toursolver_backend__organization
+#, fuzzy
 msgid ""
 "Organization identifier as specified in the Toursolver interface. If set, "
 "it's used to define how see the results in the Toursolver interface and to "
@@ -419,6 +445,12 @@ msgid ""
 "will guess the time zone from the first visit coordinates which will add "
 "extra time to the optimization process."
 msgstr ""
+"Identificador da organización segundo se especifica na interface de "
+"Toursolver. Se se define, emprégase para determinar como se ven os "
+"resultados na interface de Toursolver e para determinar o fuso horario da "
+"optimización. Se non se fornece, o servidor deducirá o fuso horario a partir "
+"das coordenadas da primeira visita, o que engadirá tempo adicional ao "
+"proceso de optimización."
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_delivery_window__partner_id
@@ -433,8 +465,9 @@ msgstr "Fin do período de entrega predeterminado do socio"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_backend__partner_default_delivery_window_start
+#, fuzzy
 msgid "Partner Default Delivery Window Start"
-msgstr ""
+msgstr "Inicio predeterminado da xanela de entrega do contacto"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.actions.act_window,name:shipment_advice_planner_toursolver.toursolver_delivery_window_act_window
@@ -468,15 +501,19 @@ msgstr "Propiedades"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,help:shipment_advice_planner_toursolver.field_toursolver_backend__rqst_orders_properties
+#, fuzzy
 msgid ""
 "Properties to be used in the definition of each order into the optimization "
 "request"
 msgstr ""
+"Propiedades que se van usar na definición de cada pedido na solicitude de "
+"optimización"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_backend__read_timeout
+#, fuzzy
 msgid "Read Timeout"
-msgstr ""
+msgstr "Tempo de espera de lectura"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_task__request_data
@@ -490,13 +527,15 @@ msgstr "Solicitar nome de arquivo de datos"
 
 #. module: shipment_advice_planner_toursolver
 #: model_terms:ir.ui.view,arch_db:shipment_advice_planner_toursolver.toursolver_backend_form_view
+#, fuzzy
 msgid "Request Options Properties"
-msgstr ""
+msgstr "Propiedades das opcións da solicitude"
 
 #. module: shipment_advice_planner_toursolver
 #: model_terms:ir.ui.view,arch_db:shipment_advice_planner_toursolver.toursolver_backend_form_view
+#, fuzzy
 msgid "Request Orders Properties"
-msgstr ""
+msgstr "Propiedades dos pedidos de solicitude"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_backend__resource_properties_definition
@@ -520,8 +559,9 @@ msgstr "Propiedades do recurso"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_resource__resource_id
+#, fuzzy
 msgid "ResourceId"
-msgstr "Ide do recurso"
+msgstr "Id do recurso"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.actions.act_window,name:shipment_advice_planner_toursolver.toursolver_resource_act_window
@@ -586,8 +626,9 @@ msgstr "Estado"
 
 #. module: shipment_advice_planner_toursolver
 #: model_terms:ir.ui.view,arch_db:shipment_advice_planner_toursolver.shipment_advice_view_form
+#, fuzzy
 msgid "Stats"
-msgstr ""
+msgstr "Estatísticas"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,help:shipment_advice_planner_toursolver.field_toursolver_task__toursolver_status
@@ -665,13 +706,16 @@ msgstr "Xanela de tempo Día laborable"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,help:shipment_advice_planner_toursolver.field_toursolver_backend__connection_timeout
+#, fuzzy
 msgid "Timeout in seconds for the connection to the Toursolver API"
-msgstr ""
+msgstr "Tempo de espera en segundos para a conexión coa API de Toursolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,help:shipment_advice_planner_toursolver.field_toursolver_backend__read_timeout
+#, fuzzy
 msgid "Timeout in seconds for the read operation to the Toursolver API"
 msgstr ""
+"Tempo de espera en segundos para a operación de lectura da API de Toursolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_delivery_window__time_window_end
@@ -680,17 +724,21 @@ msgstr "A"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,help:shipment_advice_planner_toursolver.field_shipment_advice__toursolver_travel_total_time
+#, fuzzy
 msgid ""
 "Total time for the travel, including the time spent at each stop and "
 "reloading time"
 msgstr ""
+"Tempo total da viaxe, incluído o tempo empregado en cada parada e o tempo de "
+"recarga"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.actions.act_window,name:shipment_advice_planner_toursolver.toursolver_backend_act_window
 #: model:ir.model.fields.selection,name:shipment_advice_planner_toursolver.selection__shipment_advice_planner__shipment_planning_method__toursolver
 #: model:ir.ui.menu,name:shipment_advice_planner_toursolver.toursolver_setting_menu
+#, fuzzy
 msgid "TourSolver"
-msgstr ""
+msgstr "TourSolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model,name:shipment_advice_planner_toursolver.model_toursolver_backend
@@ -698,8 +746,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_res_config_settings__toursolver_backend_id
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_resource__toursolver_backend_id
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_task__toursolver_backend_id
+#, fuzzy
 msgid "TourSolver Backend"
-msgstr ""
+msgstr "Backend de TourSolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model,name:shipment_advice_planner_toursolver.model_toursolver_delivery_window
@@ -722,18 +771,21 @@ msgstr "Estado do TourSolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model_terms:ir.ui.view,arch_db:shipment_advice_planner_toursolver.shipment_advice_view_form
+#, fuzzy
 msgid "Toursolver"
-msgstr ""
+msgstr "Toursolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_shipment_advice__toursolver_additional_cost
+#, fuzzy
 msgid "Toursolver Additional Cost"
-msgstr ""
+msgstr "Custo adicional de Toursolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_shipment_advice__toursolver_delivery_cost
+#, fuzzy
 msgid "Toursolver Delivery Cost"
-msgstr ""
+msgstr "Custo de entrega de Toursolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_res_partner__toursolver_delivery_duration
@@ -763,33 +815,39 @@ msgstr "Tarefa do Toursolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_shipment_advice__toursolver_total_cost
+#, fuzzy
 msgid "Toursolver Total Cost"
-msgstr ""
+msgstr "Custo total de Toursolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_shipment_advice__toursolver_travel_distance
+#, fuzzy
 msgid "Toursolver Travel Distance"
-msgstr ""
+msgstr "Distancia da viaxe de Toursolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_shipment_advice__toursolver_travel_duration
+#, fuzzy
 msgid "Toursolver Travel Duration"
-msgstr ""
+msgstr "Duración da viaxe de Toursolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_shipment_advice__toursolver_travel_total_time
+#, fuzzy
 msgid "Toursolver Travel Total Time"
-msgstr ""
+msgstr "Tempo total da viaxe de Toursolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model,name:shipment_advice_planner_toursolver.model_toursolver_request_props_definition
+#, fuzzy
 msgid "Toursolver request properties definition"
-msgstr ""
+msgstr "Definición das propiedades da solicitude de Toursolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_task__task_id
+#, fuzzy
 msgid "Toursolver task id"
-msgstr "Ide da tarefa do Toursolver"
+msgstr "Id da tarefa de Toursolver"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model,name:shipment_advice_planner_toursolver.model_stock_picking
@@ -798,18 +856,21 @@ msgstr "Transferir"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_shipment_advice__toursolver_travel_end_dt
+#, fuzzy
 msgid "Travel End Time"
-msgstr ""
+msgstr "Hora de fin da viaxe"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_shipment_advice__toursolver_travel_start_dt
+#, fuzzy
 msgid "Travel Start Time"
-msgstr ""
+msgstr "Hora de inicio da viaxe"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_backend__url
+#, fuzzy
 msgid "Url"
-msgstr ""
+msgstr "URL"
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,field_description:shipment_advice_planner_toursolver.field_toursolver_resource__use_delivery_person_coordinates_as_end
@@ -824,9 +885,9 @@ msgstr "Almacén"
 #. module: shipment_advice_planner_toursolver
 #. odoo-python
 #: code:addons/shipment_advice_planner_toursolver/models/shipment_advice.py:0
-#, python-format
+#, fuzzy, python-format
 msgid "You can't recreate the toursolver task."
-msgstr ""
+msgstr "Non pode volver crear a tarefa de Toursolver."
 
 #. module: shipment_advice_planner_toursolver
 #: model:ir.model.fields,help:shipment_advice_planner_toursolver.field_shipment_advice_planner__delivery_resource_ids
@@ -846,6 +907,7 @@ msgstr "para aprender máis.<br/>"
 
 #. module: shipment_advice_planner_toursolver
 #: model_terms:ir.ui.view,arch_db:shipment_advice_planner_toursolver.toursolver_resource_form_view
+#, fuzzy
 msgid ""
 "to learn more.<br/>\n"
 "                            Note that it is not necessary to add the id "
@@ -853,10 +915,10 @@ msgid ""
 "                            The mandatory field resourceId will be used in "
 "the optimization request."
 msgstr ""
-"para aprender máis.<br/>\n"
-"                            Teña en conta que non é necesario agregar a "
-"propiedade ide.\n"
-"                            O campo obrigatorio ResourceId utilizarase na "
+"para obter máis información.<br/>\n"
+"                            Teña en conta que non é necesario engadir a "
+"propiedade id.\n"
+"                            O campo obrigatorio resourceId utilizarase na "
 "solicitude de optimización."
 
 #~ msgid ""
