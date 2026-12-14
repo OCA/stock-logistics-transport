@@ -105,7 +105,6 @@ class TMSOrder(models.Model):
     )
     transport_type = fields.Selection(
         [("cargo", "Cargo"), ("passenger", "Passenger")],
-        string="Transport Type",
     )
     vehicle_id = fields.Many2one("fleet.vehicle", string="Vehicle")
     vehicle_operation = fields.Selection(
@@ -359,9 +358,7 @@ class TMSOrder(models.Model):
         return self._distance_between_locations(origin, destination, uom)
 
     def _partner_has_coordinates(self, partner):
-        return bool(
-            partner and (partner.partner_latitude or partner.partner_longitude)
-        )
+        return bool(partner and (partner.partner_latitude or partner.partner_longitude))
 
     def _distance_between_locations(self, origin, destination, uom):
         """Great-circle distance. A routing module can replace this."""
@@ -384,9 +381,12 @@ class TMSOrder(models.Model):
         delta_lon = math.radians(
             destination.partner_longitude - origin.partner_longitude
         )
-        chord = math.sin(delta_lat / 2.0) ** 2 + math.cos(latitude_1) * math.cos(
-            latitude_2
-        ) * math.sin(delta_lon / 2.0) ** 2
+        chord = (
+            math.sin(delta_lat / 2.0) ** 2
+            + math.cos(latitude_1)
+            * math.cos(latitude_2)
+            * math.sin(delta_lon / 2.0) ** 2
+        )
         return 2.0 * earth_radius * math.asin(math.sqrt(chord))
 
     @api.onchange("origin_id", "destination_id", "route", "route_id")
@@ -685,9 +685,9 @@ class TMSOrder(models.Model):
 
     @api.onchange("vehicle_id")
     def _onchange_vehicle_id_transport_type(self):
-        if (
-            not self.transport_type
-            and self.vehicle_id.operation in ("cargo", "passenger")
+        if not self.transport_type and self.vehicle_id.operation in (
+            "cargo",
+            "passenger",
         ):
             self.transport_type = self.vehicle_id.operation
 
@@ -1000,17 +1000,9 @@ class TMSOrder(models.Model):
         while root.relative_uom_id and root.id not in seen:
             seen.add(root.id)
             root = root.relative_uom_id
-        length = self.env["uom.uom"]
-        for uom in self.env["uom.uom"].search([]):
-            current = uom
-            walked = set()
-            while current and current.id not in walked:
-                if current == root:
-                    length |= uom
-                    break
-                walked.add(current.id)
-                current = current.relative_uom_id
-        return length
+        return self.env["uom.uom"].search(
+            ["|", ("id", "=", root.id), ("relative_uom_id", "child_of", root.id)]
+        )
 
     def _pieces_allocation(self, length_uoms):
         """Pieces in a distance unit use loading length. A unit count uses pallets."""

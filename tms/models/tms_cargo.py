@@ -4,7 +4,6 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
-
 CONTAINER_TYPES = [
     ("20dry", "20' Dry"),
     ("40dry", "40' Dry"),

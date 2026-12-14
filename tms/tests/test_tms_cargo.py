@@ -405,12 +405,8 @@ class TestTMSCargo(TransactionCase):
 
     def test_loading_allocated_sums_pieces(self):
         trip = self._create_trip(vehicle_id=self.cargo_vehicle.id)
-        self.env["tms.cargo"].create(
-            self._cargo_vals(order_id=trip.id, quantity=5.0)
-        )
-        self.env["tms.cargo"].create(
-            self._cargo_vals(order_id=trip.id, quantity=10.0)
-        )
+        self.env["tms.cargo"].create(self._cargo_vals(order_id=trip.id, quantity=5.0))
+        self.env["tms.cargo"].create(self._cargo_vals(order_id=trip.id, quantity=10.0))
         held = self.env["tms.cargo"].create(
             self._cargo_vals(order_id=trip.id, quantity=4.0)
         )

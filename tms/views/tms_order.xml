@@ -182,7 +182,10 @@
                             invisible="transport_type != 'cargo'"
                         >
                             <field name="cargo_ids">
-                                <list editable="bottom" decoration-muted="state == 'hold'">
+                                <list
+                                    editable="bottom"
+                                    decoration-muted="state == 'hold'"
+                                >
                                     <field name="sequence" widget="handle" />
                                     <field name="order_id" column_invisible="1" />
                                     <field name="name" />
@@ -292,12 +295,18 @@
                             </field>
                             <group name="cargo_capacity" col="3">
                                 <group string="Weight">
-                                    <label for="capacity_weight" string="Total Capacity" />
+                                    <label
+                                        for="capacity_weight"
+                                        string="Total Capacity"
+                                    />
                                     <div class="o_row">
                                         <field name="capacity_weight" />
                                         <field name="cargo_weight_uom_id" nolabel="1" />
                                     </div>
-                                    <label for="cargo_weight" string="Total Allocated" />
+                                    <label
+                                        for="cargo_weight"
+                                        string="Total Allocated"
+                                    />
                                     <div class="o_row">
                                         <field name="cargo_weight" />
                                         <field name="cargo_weight_uom_id" nolabel="1" />
@@ -309,12 +318,18 @@
                                     </div>
                                 </group>
                                 <group string="Volume">
-                                    <label for="capacity_volume" string="Total Capacity" />
+                                    <label
+                                        for="capacity_volume"
+                                        string="Total Capacity"
+                                    />
                                     <div class="o_row">
                                         <field name="capacity_volume" />
                                         <field name="cargo_volume_uom_id" nolabel="1" />
                                     </div>
-                                    <label for="cargo_volume" string="Total Allocated" />
+                                    <label
+                                        for="cargo_volume"
+                                        string="Total Allocated"
+                                    />
                                     <div class="o_row">
                                         <field name="cargo_volume" />
                                         <field name="cargo_volume_uom_id" nolabel="1" />
@@ -342,7 +357,10 @@
                                             invisible="not loading_uses_length"
                                         />
                                     </div>
-                                    <label for="cargo_pieces" string="Total Allocated" />
+                                    <label
+                                        for="cargo_pieces"
+                                        string="Total Allocated"
+                                    />
                                     <div class="o_row">
                                         <field name="cargo_pieces" />
                                         <field

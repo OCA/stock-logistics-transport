@@ -53,7 +53,7 @@ class FleetVehicleModel(models.Model):
         domain=lambda self: self.env["res.config.settings"]._weight_domain(),
         default=lambda self: self._default_weight_uom_id(),
     )
-    standing_capacity = fields.Integer(string="Standing Capacity")
+    standing_capacity = fields.Integer()
     loading_length = fields.Float(string="Linear Feet / Loading Meters")
     loading_length_uom_id = fields.Many2one(
         "uom.uom",
@@ -61,7 +61,7 @@ class FleetVehicleModel(models.Model):
         domain=lambda self: self.env["res.config.settings"]._length_domain(),
         default=lambda self: self._default_distance_uom_id(),
     )
-    pallet_capacity = fields.Integer(string="Pallet Capacity")
+    pallet_capacity = fields.Integer()
     max_axle_weight = fields.Float(string="Max Axle Weight Limits")
     max_axle_weight_uom_id = fields.Many2one(
         "uom.uom",
@@ -77,9 +77,7 @@ class FleetVehicleModel(models.Model):
         domain=lambda self: self.env["res.config.settings"]._length_domain(),
         default=lambda self: self._default_distance_uom_id(),
     )
-    teu_capacity = fields.Integer(
-        string="TEU Capacity (Twenty-foot Equivalent Unit)"
-    )
+    teu_capacity = fields.Integer(string="TEU Capacity (Twenty-foot Equivalent Unit)")
     deadweight_tonnage = fields.Float(
         string="Deadweight Tonnage (DWT)",
         help=(

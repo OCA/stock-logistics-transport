@@ -141,9 +141,7 @@ class TestFleetVehicle(TransactionCase):
         self.assertEqual(
             bus.belly_volume_uom_id, self.env.ref("uom.product_uom_cubic_meter")
         )
-        self.assertEqual(
-            bus.belly_weight_uom_id, self.env.ref("uom.product_uom_kgm")
-        )
+        self.assertEqual(bus.belly_weight_uom_id, self.env.ref("uom.product_uom_kgm"))
         arch = self.env.ref("tms.fleet_vehicle_model_view_form_tms").arch
         self.assertIn("vehicle_type != 'bus'", arch)
 

@@ -13,12 +13,13 @@ class TestResConfigSettings(TransactionCase):
         for name in ("tms_telematics", "tms_telematics_geotab"):
             module = self.env["ir.module.module"].search([("name", "=", name)])
             self.assertEqual(
-                settings["module_%s" % name], module.state in installed
+                settings[f"module_{name}"],
+                module.state in installed,
             )
         arch = self.env.ref("tms.res_config_settings_view_form").arch
         self.assertIn("module_tms_telematics", arch)
         self.assertIn("module_tms_telematics_geotab", arch)
-        self.assertIn("invisible=\"not module_tms_telematics\"", arch)
+        self.assertIn('invisible="not module_tms_telematics"', arch)
 
     def test_telematics_expense_module_is_offered(self):
         settings = self.env["res.config.settings"].create({})
@@ -33,7 +34,7 @@ class TestResConfigSettings(TransactionCase):
         )
         arch = self.env.ref("tms.res_config_settings_view_form").arch
         self.assertIn("module_tms_telematics_expense", arch)
-        self.assertIn("invisible=\"not module_tms_telematics\"", arch)
+        self.assertIn('invisible="not module_tms_telematics"', arch)
 
     def test_map_module_is_offered(self):
         settings = self.env["res.config.settings"].create({})
@@ -67,7 +68,7 @@ class TestResConfigSettings(TransactionCase):
         for name in ("tms_routing", "tms_routing_ors"):
             module = self.env["ir.module.module"].search([("name", "=", name)])
             self.assertEqual(
-                settings["module_%s" % name],
+                settings[f"module_{name}"],
                 bool(module) and module.state in installed,
             )
         arch = self.env.ref("tms.res_config_settings_view_form").arch
