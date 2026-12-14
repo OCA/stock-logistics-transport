@@ -32,11 +32,11 @@ Transport
 
 |badge1| |badge2| |badge3| |badge4| |badge5|
 
-The Transport Management Systems (TMS) module manages the workflow of
-creating transport operations within Odoo. This module provides features
-such as creating teams, stages, crews, routes, and vehicles, allowing
-businesses to efficiently handle various aspects of their transport
-operations.
+The Transport Management Systems (TMS) module manages transport
+operations in Odoo. Teams, stages, crews, routes, and vehicles follow a
+cargo or passenger operation. A trip plans cargo against the vehicle
+capacity, records the coupled convoy, and writes odometer readings on
+the fleet log. Road, air, ocean, and rail start enabled.
 
 .. IMPORTANT::
    This is an alpha version, the data model and design can change at any time without warning.
@@ -53,6 +53,27 @@ Configuration
 
 TMS module can be used with advanced configuration that enable extra
 features complementing the base module.
+
+Modes
+-----
+
+A new database enables road and trucking, air freight, ocean freight,
+and rail freight. Turn a mode off under Transportation settings, in the
+Modes section. An upgrade leaves a mode off once it has been turned off.
+
+Companion modules
+-----------------
+
+Transportation settings can install modules that extend this one.
+
+1. Go to Transportation > Configuration > Settings.
+2. Under Drivers, External drivers installs the portal for drivers.
+3. Under Trips, Interactive map, Compute route distance, and
+   OpenRouteService install the map and the routing modules.
+   OpenRouteService stays hidden until route distance is on.
+4. Under Trips, Connect telematics, Connect Geotab, and Fuel expenses
+   from telematics install those modules. Geotab and fuel expenses stay
+   hidden until telematics is on.
 
 Units of Measure
 ----------------
@@ -124,6 +145,13 @@ locations in routes is enabled.
 Usage
 =====
 
+Teams
+-----
+
+A team manages either cargo or passenger vehicles. Open the team from
+the dashboard. Its trip kanban shows only the stages of that operation:
+cargo includes Loaded, and passenger includes Boarded.
+
 Vehicles
 --------
 
@@ -159,11 +187,45 @@ Orders
 5. Once confirmed, click 'START' button to start the trip.
 6. Once the trip is completed, click 'END' button to end the trip.
 
+Cargo and capacity
+------------------
+
+1. Open a cargo trip and assign a vehicle that manages cargo.
+2. On the Cargo page, add the lines. Weight and volume totals sit next
+   to the configured units. Available capacity is the vehicle limit
+   minus what is allocated. A trailer coupled on the Convoy page is
+   included in that limit.
+3. Load the cargo, then start the trip. A trip whose cargo is all on
+   hold can start before the Loaded stage. A passenger trip starts
+   without cargo.
+
+Convoy
+------
+
+1. Open the trip and go to the Convoy page.
+2. Add the coupled vehicles and set each role.
+3. Drop a trailer at a location when it leaves the convoy.
+
+Odometer
+--------
+
+1. On Trip Tracking, set the start and end odometer.
+2. The same readings appear on the vehicle odometer log and under
+   Operations > Odometers.
+
+Planning
+--------
+
+A vehicle and a driver cannot be planned on two trips whose times
+overlap. A driver who is already out on a trip cannot start another one.
+When the trip ends, the driver returns to base if no other trip is still
+running.
+
 Chatter
 -------
 
-A change of the trip stage is logged on the trip chatter. A change of the
-cargo state is logged on the cargo chatter.
+A change of the trip stage is logged on the trip chatter. A change of
+the cargo state is logged on the cargo chatter.
 
 Bug Tracker
 ===========
@@ -227,7 +289,8 @@ promote its widespread use.
 
 Current `maintainer <https://odoo-community.org/page/maintainer-role>`__:
 
-|maintainer-max3903|
+|maintainer-max3903| 
+
 This module is part of the `OCA/stock-logistics-transport <https://github.com/OCA/stock-logistics-transport/tree/19.0/tms>`_ project on GitHub.
 
 You are welcome to contribute. To learn how please visit https://odoo-community.org/page/Contribute.

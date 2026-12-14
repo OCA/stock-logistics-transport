@@ -1,5 +1,23 @@
 TMS module can be used with advanced configuration that enable extra features complementing the base module.
 
+## Modes
+
+A new database enables road and trucking, air freight, ocean freight, and rail freight.
+Turn a mode off under Transportation settings, in the Modes section. An upgrade leaves
+a mode off once it has been turned off.
+
+## Companion modules
+
+Transportation settings can install modules that extend this one.
+
+1. Go to Transportation > Configuration > Settings.
+2. Under Drivers, External drivers installs the portal for drivers.
+3. Under Trips, Interactive map, Compute route distance, and OpenRouteService install
+   the map and the routing modules. OpenRouteService stays hidden until route distance
+   is on.
+4. Under Trips, Connect telematics, Connect Geotab, and Fuel expenses from telematics
+   install those modules. Geotab and fuel expenses stay hidden until telematics is on.
+
 ## Units of Measure
 
 In the base module units of measure (UoM) aren't considered. They have to be manually enabled in the settings.

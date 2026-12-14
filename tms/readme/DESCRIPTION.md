@@ -1,4 +1,4 @@
-The Transport Management Systems (TMS) module manages the workflow of creating transport
-operations within Odoo. This module provides features such as creating teams, stages,
-crews, routes, and vehicles, allowing businesses to efficiently handle various aspects
-of their transport operations.
+The Transport Management Systems (TMS) module manages transport operations in Odoo.
+Teams, stages, crews, routes, and vehicles follow a cargo or passenger operation.
+A trip plans cargo against the vehicle capacity, records the coupled convoy, and
+writes odometer readings on the fleet log. Road, air, ocean, and rail start enabled.
