@@ -18,5 +18,5 @@
         "views/stock_picking_views.xml",
     ],
     "development_status": "Alpha",
-    "maintainers": ["max3903", "santiagordz", "EdgarRetes"],
+    "maintainers": ["max3903"],
 }
