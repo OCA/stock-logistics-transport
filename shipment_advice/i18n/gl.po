@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-05-23 18:47+0000\n"
+"PO-Revision-Date: 2026-12-14 16:47+0000\n"
 "Last-Translator: Pablo Castelo <pablocv@gmx.es>\n"
 "Language-Team: none\n"
 "Language: gl\n"
@@ -14,14 +14,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.15.2\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: shipment_advice
 #. odoo-python
 #: code:addons/shipment_advice/models/shipment_advice.py:0
-#, python-format
+#, fuzzy, python-format
 msgid "%(sa)s: %(pick)s background validation"
-msgstr ""
+msgstr "%(sa)s: %(pick)s validación en segundo plano"
 
 #. module: shipment_advice
 #: model:ir.actions.report,print_report_name:shipment_advice.action_report_shipment_advice
@@ -30,6 +30,7 @@ msgstr "'Aviso de Envío - %s' % (object.name)"
 
 #. module: shipment_advice
 #: model:mail.template,body_html:shipment_advice.email_template_shipment_advice
+#, fuzzy
 msgid ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                <p style=\"margin: 0px; padding: 0px; font-size: 13px;\"> "
@@ -105,6 +106,77 @@ msgid ""
 "            </div>\n"
 "        "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"                <p style=\"margin: 0px; padding: 0px; font-size: 13px;\"> "
+"Estimado/a, <br><br> Este\n"
+"                    aviso de envío planificouse coa data de saída <t t-"
+"out=\"format_date(object.departure_date) or ''\" data-oe-t-inline=\"true\"></"
+"t> e a data de chegada <t t-out=\"format_date(object.arrival_date) or ''\" "
+"data-oe-t-inline=\"true\"></t> <t t-out=\"'from ' + object.dock_id.name\" t-"
+"if=\"object.dock_id\"></t>. <br><br>\n"
+"                    <h3>Albarás</h3>\n"
+"                    <table cellspacing=\"0\" cellpadding=\"0\" "
+"width=\"100%\" style=\"margin-top:30px;color:#666666;\">\n"
+"                        <thead>\n"
+"                            <tr style=\"color:#9A6C8E; font-size:12px;\">\n"
+"                                <th align=\"left\" style=\"padding-bottom: "
+"0px;width:10%;text-align:left;\">Orixe</th>\n"
+"                                <th style=\"width:50%;text-align:right;\" "
+"align=\"right\">Enderezo</th>\n"
+"                                <th style=\"width:10%;text-align:right;\" "
+"align=\"right\">Peso (kg)</th>\n"
+"                                <th style=\"width:20%;text-align:right;\" "
+"align=\"right\">Produtos</th>\n"
+"                            </tr>\n"
+"                            <tr>\n"
+"                                <td colspan=\"5\" "
+"style=\"height:1px;background-color:#9A6C8E;\"></td>\n"
+"                            </tr>\n"
+"                        </thead>\n"
+"                        <tbody t-foreach=\"object.planned_picking_ids.sorted"
+"(lambda picking: picking.with_context(active_shipment_advice_id=object.id)"
+".sequence_in_shipment_advice)\" t-as=\"picking\">\n"
+"                            <tr style=\"font-weight:bold;\">\n"
+"                                <td align=\"left\">\n"
+"                                    <t t-out=\"picking.origin or ''\"></t>\n"
+"                                </td>\n"
+"                                <td align=\"right\">\n"
+"                                    <t t-"
+"out=\"picking.partner_id.contact_address or ''\"></t>\n"
+"                                </td>\n"
+"                                <td align=\"right\">\n"
+"                                    <t t-out=\"picking.weight or ''\"></t>\n"
+"                                </td>\n"
+"                                <td align=\"right\">\n"
+"                                    <t t-set=\"product_names\" t-value=\"set"
+"(picking.move_ids.mapped('product_id.name'))\"></t>\n"
+"                                    <t t-if=\"len(product_names) == 1\">\n"
+"                                    <t t-out=\"', '.join(product_names) or "
+"''\"></t>\n"
+"                                    </t>\n"
+"                                    <t t-else=\"\">\n"
+"                                        <t t-out=\"len(product_names)\"></t>"
+"\n"
+"                                    </t>\n"
+"                                </td>\n"
+"                            </tr>\n"
+"                            <tr>\n"
+"                                <td colspan=\"5\" "
+"style=\"height:1px;background-color:#e3e3e3;\"></td>\n"
+"                            </tr>\n"
+"                        </tbody>\n"
+"                    </table>\n"
+"                    <br>\n"
+"                Atopa en anexo o informe do aviso de envío.<br><br>\n"
+"                Non dubide en contactar connosco se ten algunha dúbida. <br>"
+"\n"
+"                    <t t-if=\"user.signature\">\n"
+"                        <br>\n"
+"                        <t t-out=\"user.signature or ''\"></t>\n"
+"                    </t>\n"
+"                </p>\n"
+"            </div>\n"
+"        "
 
 #. module: shipment_advice
 #: model_terms:ir.ui.view,arch_db:shipment_advice.shipment_advice_view_form
@@ -128,8 +200,9 @@ msgstr "<strong>Contido do paquete</strong>"
 
 #. module: shipment_advice
 #: model:ir.model.constraint,message:shipment_advice.constraint_shipment_advice_planned_picking_order_shipment_advice_planned_picking_uniq
+#, fuzzy
 msgid "A stock picking can only be planned once per shipment advice."
-msgstr ""
+msgstr "Un albará só se pode planificar unha vez por aviso de envío."
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_shipment_advice__message_needaction
@@ -159,11 +232,13 @@ msgstr "Tipo de icona de actividade"
 #. module: shipment_advice
 #. odoo-python
 #: code:addons/shipment_advice/models/shipment_advice.py:0
-#, python-format
+#, fuzzy, python-format
 msgid ""
 "An error occurred while processing:\n"
 "- %(related_object_name)s: %(error)s"
 msgstr ""
+"Produciuse un erro ao procesar:\n"
+"- %(related_object_name)s: %(error)s"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_shipment_advice__arrival_date
@@ -239,11 +314,15 @@ msgstr "Compañía"
 
 #. module: shipment_advice
 #: model:ir.model.fields,help:shipment_advice.field_shipment_advice__carrier_ids
+#, fuzzy
 msgid ""
 "Concerned shipping method for this shipment advice. It can be used to "
 "determine what are the eligible deliveries to load in the shipment when you "
 "don't have planned content (e.g. through the shopfloor application)."
 msgstr ""
+"Método de envío en cuestión para este aviso de envío. Pódese empregar para "
+"determinar cales son as entregas aptas para cargar no envío cando non ten "
+"contido planificado (por exemplo, a través da aplicación de planta)."
 
 #. module: shipment_advice
 #: model:ir.model,name:shipment_advice.model_res_config_settings
@@ -344,13 +423,15 @@ msgstr "Firma do condutor"
 
 #. module: shipment_advice
 #: model:ir.model.fields.selection,name:shipment_advice.selection__shipment_advice__state__error
+#, fuzzy
 msgid "Error"
-msgstr ""
+msgstr "Erro"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_shipment_advice__error_message
+#, fuzzy
 msgid "Error Message"
-msgstr ""
+msgstr "Mensaxe de erro"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_shipment_advice__message_follower_ids
@@ -450,8 +531,9 @@ msgstr ""
 
 #. module: shipment_advice
 #: model:ir.model.fields.selection,name:shipment_advice.selection__shipment_advice__state__in_process
+#, fuzzy
 msgid "In process"
-msgstr ""
+msgstr "En curso"
 
 #. module: shipment_advice
 #: model:ir.model.fields.selection,name:shipment_advice.selection__shipment_advice__state__in_progress
@@ -521,13 +603,15 @@ msgstr "Deixar aberto"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_shipment_advice__line_to_load_ids
+#, fuzzy
 msgid "Line To Load"
-msgstr ""
+msgstr "Liña para cargar"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_shipment_advice__lines_to_load_count
+#, fuzzy
 msgid "Lines To Load Count"
-msgstr ""
+msgstr "Número de liñas para cargar"
 
 #. module: shipment_advice
 #. odoo-python
@@ -541,12 +625,17 @@ msgstr ""
 
 #. module: shipment_advice
 #: model:ir.model.fields,help:shipment_advice.field_shipment_advice__line_to_load_ids
+#, fuzzy
 msgid ""
 "Lines to load in priority.\n"
 "If the shipment is planned, it'll return the planned lines.\n"
 "If the shipment is not planned, it'll return lines from transfers partially "
 "loaded."
 msgstr ""
+"Liñas para cargar con prioridade.\n"
+"Se o envío está planificado, devolverá as liñas planificadas.\n"
+"Se o envío non está planificado, devolverá liñas de traslados cargados "
+"parcialmente."
 
 #. module: shipment_advice
 #: model_terms:ir.ui.view,arch_db:shipment_advice.wizard_load_shipment_form
@@ -852,8 +941,9 @@ msgstr ""
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_shipment_advice__notes
 #: model_terms:ir.ui.view,arch_db:shipment_advice.shipment_advice_view_form
+#, fuzzy
 msgid "Notes"
-msgstr ""
+msgstr "Notas"
 
 #. module: shipment_advice
 #. odoo-python
@@ -889,9 +979,9 @@ msgstr "Número de mensaxes con erro de envío"
 #. module: shipment_advice
 #. odoo-python
 #: code:addons/shipment_advice/models/shipment_advice.py:0
-#, python-format
+#, fuzzy, python-format
 msgid "One of the pickings to process failed to validate"
-msgstr ""
+msgstr "Fallou a validación dun dos albarás que se van procesar"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_wizard_load_shipment__open_shipment
@@ -969,8 +1059,9 @@ msgstr "Paquetes actualizados"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_stock_move__picking_sequence_in_shipment_advice
+#, fuzzy
 msgid "Picking Sequence In Shipment Advice"
-msgstr ""
+msgstr "Secuencia de albarás no aviso de envío"
 
 #. module: shipment_advice
 #: model_terms:ir.ui.view,arch_db:shipment_advice.wizard_plan_shipment_form
@@ -1001,8 +1092,9 @@ msgstr "Número de movementos planificados"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_shipment_advice_planned_picking_order__stock_picking_id
+#, fuzzy
 msgid "Planned Picking"
-msgstr ""
+msgstr "Albará planificado"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_shipment_advice__planned_pickings_count
@@ -1011,8 +1103,9 @@ msgstr "Número de albarás planificados"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_shipment_advice__planned_picking_order_ids
+#, fuzzy
 msgid "Planned Pickings Order"
-msgstr ""
+msgstr "Orde de albarás planificados"
 
 #. module: shipment_advice
 #: model_terms:ir.ui.view,arch_db:shipment_advice.view_picking_internal_search
@@ -1145,29 +1238,34 @@ msgstr "Usuario responsable"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_shipment_advice__run_in_queue_job
+#, fuzzy
 msgid "Run In Queue Job"
-msgstr ""
+msgstr "Executar na cola de traballo"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_res_company__shipment_advice_run_in_queue_job
 #: model:ir.model.fields,field_description:shipment_advice.field_res_config_settings__shipment_advice_run_in_queue_job
+#, fuzzy
 msgid "Run shipment advice in queue job"
-msgstr ""
+msgstr "Executa o aviso de envío na cola de traballo"
 
 #. module: shipment_advice
 #: model_terms:ir.ui.view,arch_db:shipment_advice.shipment_advice_view_form
+#, fuzzy
 msgid "Send by Email"
-msgstr ""
+msgstr "Enviar por correo electrónico"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_shipment_advice_planned_picking_order__sequence
+#, fuzzy
 msgid "Sequence"
-msgstr ""
+msgstr "Secuencia"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_stock_picking__sequence_in_shipment_advice
+#, fuzzy
 msgid "Sequence In Shipment Advice"
-msgstr ""
+msgstr "Secuencia no aviso de envío"
 
 #. module: shipment_advice
 #: model:ir.actions.report,name:shipment_advice.action_report_shipment_advice
@@ -1184,21 +1282,26 @@ msgstr "Aviso de envío"
 #. module: shipment_advice
 #: model:ir.model,name:shipment_advice.model_shipment_advice_planned_picking_order
 #: model:ir.model.fields,field_description:shipment_advice.field_stock_picking__shipment_advice_planned_picking_order_ids
+#, fuzzy
 msgid "Shipment Advice Planned Picking Order"
-msgstr ""
+msgstr "Orde de albarás planificados do aviso de envío"
 
 #. module: shipment_advice
 #: model:mail.template,subject:shipment_advice.email_template_shipment_advice
+#, fuzzy
 msgid ""
 "Shipment Advice {{ object.name or 'n/a' }} "
 "{{ format_date(object.departure_date) }} "
 msgstr ""
+"Aviso de envío {{ object.name or 'n/a' }} {{ format_date"
+"(object.departure_date) }} "
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_res_company__shipment_advice_auto_close_incoming
 #: model:ir.model.fields,field_description:shipment_advice.field_res_config_settings__shipment_advice_auto_close_incoming
+#, fuzzy
 msgid "Shipment Advice: Auto Close Incoming Advices"
-msgstr ""
+msgstr "Aviso de envío: pechar automaticamente os avisos entrantes"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_res_company__shipment_advice_outgoing_backorder_policy
@@ -1208,8 +1311,9 @@ msgstr "Aviso de envío: Política de pedidos pendentes saíntes"
 
 #. module: shipment_advice
 #: model:mail.template,name:shipment_advice.email_template_shipment_advice
+#, fuzzy
 msgid "Shipment Advice: Send by email"
-msgstr ""
+msgstr "Aviso de envío: enviar por correo electrónico"
 
 #. module: shipment_advice
 #: model:ir.actions.act_window,name:shipment_advice.shipment_advice_action
@@ -1308,34 +1412,46 @@ msgstr "Esta semana"
 
 #. module: shipment_advice
 #: model_terms:ir.ui.view,arch_db:shipment_advice.res_config_settings_view_form
+#, fuzzy
 msgid ""
 "This flag indicates if an incoming shipment advice\n"
 "                            will be automatically set to done\n"
 "                            if all related moves are done or canceled"
 msgstr ""
+"Este marcador indica se un aviso de envío entrante\n"
+"                            marcarase automaticamente como feito\n"
+"                            se todos os documentos relacionados están feitos "
+"ou cancelados"
 
 #. module: shipment_advice
 #: model:ir.model.fields,help:shipment_advice.field_res_company__shipment_advice_auto_close_incoming
 #: model:ir.model.fields,help:shipment_advice.field_res_config_settings__shipment_advice_auto_close_incoming
+#, fuzzy
 msgid ""
 "This flag indicates if an incoming shipment advice will be automatically set "
 "to done if all related moves are done or canceled"
 msgstr ""
+"Este marcador indica se un aviso de envío entrante marcarase automaticamente "
+"como feito se todos os documentos relacionados están feitos ou cancelados"
 
 #. module: shipment_advice
 #. odoo-python
 #: code:addons/shipment_advice/models/stock_move_line.py:0
-#, python-format
+#, fuzzy, python-format
 msgid ""
 "This move is already loaded in another shipment.\n"
 "Product: %(product)s.\n"
 "Picking: %(picking)s"
 msgstr ""
+"Este movemento xa se cargou noutro envío.\n"
+"Produto: %(product)s.\n"
+"Albará: %(picking)s"
 
 #. module: shipment_advice
 #: model_terms:ir.ui.view,arch_db:shipment_advice.shipment_advice_view_form
+#, fuzzy
 msgid "To load"
-msgstr ""
+msgstr "Para cargar"
 
 #. module: shipment_advice
 #: model_terms:ir.ui.view,arch_db:shipment_advice.view_picking_internal_search
@@ -1344,21 +1460,31 @@ msgstr "A planificar en Aviso de envío"
 
 #. module: shipment_advice
 #: model_terms:ir.ui.view,arch_db:shipment_advice.res_config_settings_view_form
+#, fuzzy
 msgid ""
 "To prevent timeouts for large shipments, enable this option to execute\n"
 "                            shipment advice validation through a queued job. "
 "Each picking will be\n"
 "                            validated in a separate job."
 msgstr ""
+"Para evitar tempos de espera nos envíos grandes, active esta opción para "
+"executar\n"
+"                            a validación do aviso de envío mediante unha "
+"tarefa en cola. Cada albará\n"
+"                            validarase nunha tarefa independente."
 
 #. module: shipment_advice
 #: model:ir.model.fields,help:shipment_advice.field_res_company__shipment_advice_run_in_queue_job
 #: model:ir.model.fields,help:shipment_advice.field_res_config_settings__shipment_advice_run_in_queue_job
+#, fuzzy
 msgid ""
 "To prevent timeouts for large shipments, enable this option to execute "
 "shipment advice validation through a queued jobs. Each picking will be "
 "validated in a separate job."
 msgstr ""
+"Para evitar tempos de espera en envíos grandes, active esta opción para "
+"executar a validación do aviso de envío mediante un traballo en cola. Cada "
+"albará validarase nun traballo separado."
 
 #. module: shipment_advice
 #: model_terms:ir.ui.view,arch_db:shipment_advice.shipment_advice_view_search
@@ -1476,8 +1602,9 @@ msgstr "Transferencias a anular planificación"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_shipment_advice__to_validate_picking_ids
+#, fuzzy
 msgid "Transfers to validate"
-msgstr ""
+msgstr "Traslados para validar"
 
 #. module: shipment_advice
 #. odoo-python
@@ -1563,8 +1690,9 @@ msgstr "Validar"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_stock_picking__loaded_waiting_quantity
+#, fuzzy
 msgid "Waiting Quantity"
-msgstr ""
+msgstr "Cantidade en espera"
 
 #. module: shipment_advice
 #: model:ir.model.fields,field_description:shipment_advice.field_shipment_advice__warehouse_id
