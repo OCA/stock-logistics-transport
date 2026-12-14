@@ -14,6 +14,22 @@ function formatDateForOdoo(dateString) {
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 }
 
+/**
+ * Configuration a configurator dialog handed back on close, or null when it was
+ * cancelled: the Cancel button (``special``), the dialog's close button or
+ * Escape (``dismiss``), or any close that carries no configuration.
+ *
+ * @param {Object|undefined} closeInfo
+ * @param {String} key "tripConfiguration" or "ticketConfiguration"
+ * @returns {Object|null}
+ */
+export function configuratorResult(closeInfo, key) {
+    if (!closeInfo || closeInfo.special || closeInfo.dismiss) {
+        return null;
+    }
+    return closeInfo[key] || null;
+}
+
 patch(SaleOrderLineProductField.prototype, {
     setup() {
         super.setup(...arguments);
@@ -89,7 +105,11 @@ patch(SaleOrderLineProductField.prototype, {
         this.action.doAction("tms_sale.action_view_trip_sale_order_line", {
             additionalContext: actionContext,
             onClose: async (closeInfo) => {
-                if (!closeInfo || closeInfo.special) {
+                const tripConfiguration = configuratorResult(
+                    closeInfo,
+                    "tripConfiguration"
+                );
+                if (!tripConfiguration) {
                     // Wizard popup closed or 'Cancel' button triggered
                     if (
                         (!this.props.record.data.tms_origin_id &&
@@ -107,7 +127,6 @@ patch(SaleOrderLineProductField.prototype, {
                         });
                     }
                 } else {
-                    const tripConfiguration = closeInfo.tripConfiguration;
                     this.props.record.update(tripConfiguration);
                 }
             },
@@ -132,7 +151,11 @@ patch(SaleOrderLineProductField.prototype, {
         this.action.doAction("tms_sale.action_view_seat_ticket_sale_order_line", {
             additionalContext: actionContext,
             onClose: async (closeInfo) => {
-                if (!closeInfo || closeInfo.special) {
+                const ticketConfiguration = configuratorResult(
+                    closeInfo,
+                    "ticketConfiguration"
+                );
+                if (!ticketConfiguration) {
                     if (!this.props.record.data.tms_trip_ticket_id) {
                         // Remove product if trip configuration was cancelled.
                         this.props.record.update({
@@ -140,8 +163,7 @@ patch(SaleOrderLineProductField.prototype, {
                         });
                     }
                 } else {
-                    const {tms_trip_ticket_id, tms_ticket_ids} =
-                        closeInfo.ticketConfiguration;
+                    const {tms_trip_ticket_id, tms_ticket_ids} = ticketConfiguration;
                     this.props.record.update({
                         tms_trip_ticket_id,
                         tms_ticket_ids: [x2ManyCommands.set(tms_ticket_ids)],

@@ -33,6 +33,9 @@
             "tms_sale/static/src/js/line_ticket_wizard_controller.esm.js",
             "tms_sale/static/src/js/sale_order_line_product_field.esm.js",
         ],
+        "web.assets_unit_tests": [
+            "tms_sale/static/tests/**/*.test.js",
+        ],
     },
     "license": "AGPL-3",
     "development_status": "Alpha",
