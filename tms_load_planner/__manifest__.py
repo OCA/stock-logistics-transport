@@ -29,4 +29,5 @@
             "tms_load_planner/static/src/load_planner/load_planner.esm.js",
         ],
     },
+    "maintainers": ["max3903"],
 }
