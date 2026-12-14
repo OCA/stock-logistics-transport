@@ -8,7 +8,7 @@
     "category": "Transportation",
     "author": "Volkan Taşçı, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/stock-logistics-transport",
-    "maintainers": ["volkantasci"],
+    "maintainers": ["max3903"],
     "development_status": "Alpha",
     "installable": True,
     "application": False,
