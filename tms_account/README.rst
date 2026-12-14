@@ -168,10 +168,9 @@ promote its widespread use.
     :target: https://github.com/EdgarRetes
     :alt: EdgarRetes
 
-Current `maintainers <https://odoo-community.org/page/maintainer-role>`__:
+Current `maintainer <https://odoo-community.org/page/maintainer-role>`__:
 
-|maintainer-max3903| |maintainer-santiagordz| |maintainer-EdgarRetes| 
-
+|maintainer-max3903|
 This module is part of the `OCA/stock-logistics-transport <https://github.com/OCA/stock-logistics-transport/tree/17.0/tms_account>`_ project on GitHub.
 
 You are welcome to contribute. To learn how please visit https://odoo-community.org/page/Contribute.
