@@ -47,6 +47,34 @@ class TestResConfigSettings(TransactionCase):
         arch = self.env.ref("tms.res_config_settings_view_form").arch
         self.assertIn("module_tms_map", arch)
 
+    def test_portal_module_is_offered(self):
+        settings = self.env["res.config.settings"].create({})
+        self.assertIn("module_tms_portal", settings._fields)
+        module = self.env["ir.module.module"].search([("name", "=", "tms_portal")])
+        installed = ("installed", "to install", "to upgrade")
+        self.assertEqual(
+            settings.module_tms_portal,
+            bool(module) and module.state in installed,
+        )
+        arch = self.env.ref("tms.res_config_settings_view_form").arch
+        self.assertIn("module_tms_portal", arch)
+
+    def test_routing_modules_are_offered(self):
+        settings = self.env["res.config.settings"].create({})
+        self.assertIn("module_tms_routing", settings._fields)
+        self.assertIn("module_tms_routing_ors", settings._fields)
+        installed = ("installed", "to install", "to upgrade")
+        for name in ("tms_routing", "tms_routing_ors"):
+            module = self.env["ir.module.module"].search([("name", "=", name)])
+            self.assertEqual(
+                settings["module_%s" % name],
+                bool(module) and module.state in installed,
+            )
+        arch = self.env.ref("tms.res_config_settings_view_form").arch
+        self.assertIn("module_tms_routing", arch)
+        self.assertIn("module_tms_routing_ors", arch)
+        self.assertIn('invisible="not module_tms_routing"', arch)
+
     def test_mode_settings_grant_groups_to_internal_users(self):
         names = (
             "group_tms_road_user",

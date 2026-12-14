@@ -166,6 +166,9 @@ class ResConfigSettings(models.TransientModel):
     module_tms_expense = fields.Boolean(string="Manage trip expenses")
     module_tms_document = fields.Boolean(string="Manage documents")
     module_tms_map = fields.Boolean(string="Interactive map")
+    module_tms_portal = fields.Boolean(string="External drivers on the portal")
+    module_tms_routing = fields.Boolean(string="Compute route distance")
+    module_tms_routing_ors = fields.Boolean(string="OpenRouteService")
     module_tms_telematics = fields.Boolean(string="Connect telematics")
     module_tms_telematics_geotab = fields.Boolean(string="Connect Geotab")
     module_tms_telematics_expense = fields.Boolean(
