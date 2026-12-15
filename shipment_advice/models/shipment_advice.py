@@ -664,6 +664,7 @@ class ShipmentAdvice(models.Model):
             domain += [
                 ("picking_type_id.warehouse_id", "=", self.warehouse_id.id),
                 ("id", "in", self.planned_picking_ids.ids),
+                ("picking_type_id.code", "=", self.shipment_type),
             ]
         else:
             domain += [
