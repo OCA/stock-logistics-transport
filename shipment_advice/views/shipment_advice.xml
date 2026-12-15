@@ -87,8 +87,7 @@
                             type="object"
                             class="oe_stat_button"
                             icon="fa-truck"
-                            states="draft,confirmed"
-                            attrs="{'invisible': [('planned_picking_ids', '=', [])]}"
+                            attrs="{'invisible': ['|', ('state', '=', 'cancel'), ('planned_picking_ids', '=', [])]}"
                         >
                             <field
                                 string="Planned transfers"
@@ -101,8 +100,7 @@
                             type="object"
                             class="oe_stat_button"
                             icon="fa-list"
-                            states="draft,confirmed"
-                            attrs="{'invisible': [('planned_move_ids', '=', [])]}"
+                            attrs="{'invisible': ['|', ('state', '=', 'cancel'), ('planned_move_ids', '=', [])]}"
                         >
                             <field
                                 string="Planned bulk"
@@ -115,8 +113,7 @@
                             type="object"
                             class="oe_stat_button"
                             icon="fa-truck"
-                            states="in_progress"
-                            attrs="{'invisible': ['|', ('shipment_type', '!=', 'outgoing'), ('loaded_picking_ids', '=', [])]}"
+                            attrs="{'invisible': ['|', '|', ('state', 'not in', ['in_progress', 'done']), ('shipment_type', '!=', 'outgoing'), ('loaded_picking_ids', '=', [])]}"
                         >
                             <field
                                 string="Loaded"
@@ -129,8 +126,7 @@
                             type="object"
                             class="oe_stat_button"
                             icon="fa-list"
-                            states="in_progress"
-                            attrs="{'invisible': ['|', ('shipment_type', '!=', 'outgoing'), ('loaded_move_line_without_package_ids', '=', [])]}"
+                            attrs="{'invisible': ['|', '|', ('state', 'not in', ['in_progress', 'done']), ('shipment_type', '!=', 'outgoing'), ('loaded_move_line_without_package_ids', '=', [])]}"
                         >
                             <field
                                 string="Loaded bulk"
@@ -143,8 +139,7 @@
                             type="object"
                             class="oe_stat_button"
                             icon="fa-cubes"
-                            states="in_progress"
-                            attrs="{'invisible': ['|', ('shipment_type', '!=', 'outgoing'), ('loaded_package_ids', '=', [])]}"
+                            attrs="{'invisible': ['|', '|', ('state', 'not in', ['in_progress', 'done']), ('shipment_type', '!=', 'outgoing'), ('loaded_package_ids', '=', [])]}"
                         >
                             <field
                                 string="Loaded packages"
@@ -157,8 +152,7 @@
                             type="object"
                             class="oe_stat_button"
                             icon="fa-list"
-                            states="in_progress"
-                            attrs="{'invisible': ['|', ('shipment_type', '!=', 'outgoing')]}"
+                            attrs="{'invisible': ['|', ('state', '!=', 'in_progress'), ('shipment_type', '!=', 'outgoing')]}"
                         >
                             <field
                                 string="To load"
