@@ -6,124 +6,147 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"Last-Translator: Automatically generated\n"
+"Last-Translator: Pablo Castelo <pablocv@gmx.es>\n"
 "Language-Team: none\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "Language: gl\n"
+"PO-Revision-Date: 2026-12-15 23:46+0000\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: shipment_advice_planner
 #: model:ir.model.fields,field_description:shipment_advice_planner.field_stock_picking__can_be_planned_in_shipment_advice
+#, fuzzy
 msgid "Can Be Planned In Shipment Advice"
-msgstr ""
+msgstr "Pódese planificar no aviso de envío"
 
 #. module: shipment_advice_planner
 #: model_terms:ir.ui.view,arch_db:shipment_advice_planner.shipment_advice_planner_form_view
+#, fuzzy
 msgid "Cancel"
-msgstr ""
+msgstr "Cancelar"
 
 #. module: shipment_advice_planner
 #: model:ir.model.fields,field_description:shipment_advice_planner.field_shipment_advice_planner__create_uid
+#, fuzzy
 msgid "Created by"
-msgstr ""
+msgstr "Creado por"
 
 #. module: shipment_advice_planner
 #: model:ir.model.fields,field_description:shipment_advice_planner.field_shipment_advice_planner__create_date
+#, fuzzy
 msgid "Created on"
-msgstr ""
+msgstr "Creado o"
 
 #. module: shipment_advice_planner
 #: model:ir.model.fields,field_description:shipment_advice_planner.field_shipment_advice_planner__display_name
+#, fuzzy
 msgid "Display Name"
-msgstr ""
+msgstr "Nome para mostrar"
 
 #. module: shipment_advice_planner
 #: model:ir.model.fields,field_description:shipment_advice_planner.field_shipment_advice_planner__dock_id
+#, fuzzy
 msgid "Dock"
-msgstr ""
+msgstr "Peirao"
 
 #. module: shipment_advice_planner
 #: model:ir.model.fields,field_description:shipment_advice_planner.field_shipment_advice_planner__id
+#, fuzzy
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: shipment_advice_planner
 #: model:ir.model.fields,field_description:shipment_advice_planner.field_shipment_advice_planner__write_uid
+#, fuzzy
 msgid "Last Updated by"
-msgstr ""
+msgstr "Última actualización por"
 
 #. module: shipment_advice_planner
 #: model:ir.model.fields,field_description:shipment_advice_planner.field_shipment_advice_planner__write_date
+#, fuzzy
 msgid "Last Updated on"
-msgstr ""
+msgstr "Última actualización o"
 
 #. module: shipment_advice_planner
 #: model:ir.model.fields,field_description:shipment_advice_planner.field_shipment_advice_planner__picking_to_plan_ids
 #: model_terms:ir.ui.view,arch_db:shipment_advice_planner.shipment_advice_planner_form_view
+#, fuzzy
 msgid "Pickings to plan"
-msgstr ""
+msgstr "Albarás a planificar"
 
 #. module: shipment_advice_planner
 #: model_terms:ir.ui.view,arch_db:shipment_advice_planner.shipment_advice_planner_form_view
+#, fuzzy
 msgid "Plan Shipments"
-msgstr ""
+msgstr "Planificar envíos"
 
 #. module: shipment_advice_planner
 #. odoo-python
 #: code:addons/shipment_advice_planner/wizards/shipment_advice_planner.py:0
+#, fuzzy
 msgid "Shipment Advice"
-msgstr ""
+msgstr "Aviso de envío"
 
 #. module: shipment_advice_planner
 #: model:ir.actions.act_window,name:shipment_advice_planner.shipment_advice_planner_act_multi
 #: model:ir.actions.act_window,name:shipment_advice_planner.shipment_advice_planner_act_window
 #: model:ir.model,name:shipment_advice_planner.model_shipment_advice_planner
 #: model:ir.ui.menu,name:shipment_advice_planner.shipment_advice_planner_menu
+#, fuzzy
 msgid "Shipment Advice Planner"
-msgstr ""
+msgstr "Planificador de avisos de envío"
 
 #. module: shipment_advice_planner
 #: model:ir.model.fields,field_description:shipment_advice_planner.field_shipment_advice_planner__shipment_planning_method
+#, fuzzy
 msgid "Shipment Planning Method"
-msgstr ""
+msgstr "Método de planificación de envíos"
 
 #. module: shipment_advice_planner
 #: model:ir.model.fields.selection,name:shipment_advice_planner.selection__shipment_advice_planner__shipment_planning_method__simple
+#, fuzzy
 msgid "Simple"
-msgstr ""
+msgstr "Simple"
 
 #. module: shipment_advice_planner
 #. odoo-python
 #: code:addons/shipment_advice_planner/wizards/shipment_advice_planner.py:0
+#, fuzzy
 msgid "The dock doesn't belong to the selected warehouse."
-msgstr ""
+msgstr "O peirao non pertence ao almacén seleccionado."
 
 #. module: shipment_advice_planner
 #. odoo-python
 #: code:addons/shipment_advice_planner/wizards/shipment_advice_planner.py:0
+#, fuzzy
 msgid "The transfers don't belong to the selected warehouse."
-msgstr ""
+msgstr "Os traslados non pertencen ao almacén seleccionado."
 
 #. module: shipment_advice_planner
 #. odoo-python
 #: code:addons/shipment_advice_planner/wizards/shipment_advice_planner.py:0
+#, fuzzy
 msgid "The transfers selected must be ready and of the delivery type."
-msgstr ""
+msgstr "Os traslados seleccionados deben estar listos e ser do tipo de entrega."
 
 #. module: shipment_advice_planner
 #. odoo-python
 #: code:addons/shipment_advice_planner/wizards/shipment_advice_planner.py:0
+#, fuzzy
 msgid "There is no implementation for the planning method '%s'"
-msgstr ""
+msgstr "Non existe ningunha implementación para o método de planificación '%s'"
 
 #. module: shipment_advice_planner
 #: model:ir.model,name:shipment_advice_planner.model_stock_picking
+#, fuzzy
 msgid "Transfer"
-msgstr ""
+msgstr "Traslado"
 
 #. module: shipment_advice_planner
 #: model:ir.model.fields,field_description:shipment_advice_planner.field_shipment_advice_planner__warehouse_id
+#, fuzzy
 msgid "Warehouse"
-msgstr ""
+msgstr "Almacén"
