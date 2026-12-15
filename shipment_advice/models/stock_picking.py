@@ -61,7 +61,7 @@ class StockPicking(models.Model):
     loaded_move_lines_progress = fields.Char(
         "Bulk lines loaded/total", compute="_compute_shipment_loaded_progress"
     )
-    loaded_weight = fields.Integer(compute="_compute_shipment_loaded_progress")
+    loaded_weight = fields.Float(compute="_compute_shipment_loaded_progress")
     loaded_weight_progress = fields.Char(
         "Weight/total", compute="_compute_shipment_loaded_progress"
     )
