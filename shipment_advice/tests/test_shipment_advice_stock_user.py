@@ -11,9 +11,19 @@ class TestShipmentAdviceStockUser(Common):
         cls.setUpClassUsers()
 
     def test_shipment_advice_button_open_planned_pickings(self):
-        shipment_advice = self.shipment_advice_out.with_user(self.stock_user)
+        shipment_advice = self.shipment_advice_out.with_user(
+            self.stock_user
+        ).with_context(allowed_company_ids=[])
         action = shipment_advice.button_open_planned_pickings()
         self.assertEqual(action["name"], "Transfers")
+        self.assertEqual(
+            action["context"]["active_shipment_advice_id"], shipment_advice.id
+        )
+        self.assertEqual(
+            action["context"]["default_company_id"],
+            shipment_advice.env.companies.ids[0],
+        )
+        self.assertEqual(action["context"]["contact_display"], "partner_address")
 
     def test_shipment_advice_button_open_planned_moves(self):
         shipment_advice = self.shipment_advice_out.with_user(self.stock_user)
