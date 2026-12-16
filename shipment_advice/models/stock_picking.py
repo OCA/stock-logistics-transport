@@ -181,6 +181,12 @@ class StockPicking(models.Model):
         action["context"] = {"active_model": self._name, "active_ids": self.ids}
         return action
 
+    def button_unplan_in_shipment(self):
+        action_xmlid = "shipment_advice.wizard_unplan_shipment_picking_action"
+        action = self.env["ir.actions.act_window"]._for_xml_id(action_xmlid)
+        action["context"] = {"active_model": self._name, "active_ids": self.ids}
+        return action
+
     def button_load_in_shipment(self):
         action_xmlid = "shipment_advice.wizard_load_shipment_picking_action"
         action = self.env["ir.actions.act_window"]._for_xml_id(action_xmlid)

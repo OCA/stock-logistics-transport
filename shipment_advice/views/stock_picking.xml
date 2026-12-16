@@ -14,7 +14,14 @@
                     type="object"
                     string="Plan in shipment"
                     class="btn-primary"
-                    attrs="{'invisible': ['|', '|', ('planned_shipment_advice_id', '!=', False), ('picking_type_code', 'not in', ['outgoing', 'incoming']), ('state', 'in', ('cancel', 'done'))]}"
+                    attrs="{'invisible': ['|', ('picking_type_code', 'not in', ['outgoing', 'incoming']), ('state', 'in', ('cancel', 'done'))]}"
+                />
+                <button
+                    name="button_unplan_in_shipment"
+                    type="object"
+                    string="Unplan from shipment"
+                    class="btn-primary"
+                    attrs="{'invisible': ['|', '|', ('planned_shipment_advice_ids', '=', []), ('picking_type_code', 'not in', ['outgoing', 'incoming']), ('state', 'in', ('cancel', 'done'))]}"
                 />
                 <button
                     name="button_load_in_shipment"
