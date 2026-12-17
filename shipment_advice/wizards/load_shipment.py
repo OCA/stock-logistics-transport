@@ -66,11 +66,11 @@ class WizardLoadInShipment(models.TransientModel):
             )
         # Prefill the shipment if any (we take the first one)
         res["shipment_advice_id"] = fields.first(
-            pickings_to_keep.move_ids.shipment_advice_id
+            pickings_to_keep.move_ids.planned_shipment_advice_ids
         ).id
         # Prefill the shipment with the planned one if any (we take the first one)
         res["shipment_advice_id"] = fields.first(
-            pickings_to_keep.move_ids.shipment_advice_id
+            pickings_to_keep.move_ids.planned_shipment_advice_ids
         ).id
         return res
 
@@ -103,7 +103,7 @@ class WizardLoadInShipment(models.TransientModel):
             )
         # Prefill the shipment with the planned one if any
         res["shipment_advice_id"] = fields.first(
-            lines_to_keep.move_id.shipment_advice_id
+            lines_to_keep.move_id.planned_shipment_advice_ids
         ).id
         return res
 
@@ -129,8 +129,8 @@ class WizardLoadInShipment(models.TransientModel):
             )
         # Prefill the shipment with the planned one if any
         res["shipment_advice_id"] = fields.first(
-            package_levels_to_keep.move_ids.shipment_advice_id
-            or package_levels_to_keep.move_line_ids.move_id.shipment_advice_id
+            package_levels_to_keep.move_ids.planned_shipment_advice_ids
+            or package_levels_to_keep.move_line_ids.move_id.planned_shipment_advice_ids
         ).id
         return res
 

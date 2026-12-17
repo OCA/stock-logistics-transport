@@ -8,11 +8,15 @@ from odoo.tools import float_round
 class StockPicking(models.Model):
     _inherit = "stock.picking"
 
-    planned_shipment_advice_id = fields.Many2one(
+    planned_shipment_advice_ids = fields.Many2many(
         comodel_name="shipment.advice",
-        related="move_ids.shipment_advice_id",
-        store=True,
-        index=True,
+        string="Planned Shipment Advices",
+        compute="_compute_planned_shipment_advice_ids",
+        search="_search_planned_shipment_advice_ids",
+    )
+    planned_shipment_advice_count = fields.Integer(
+        string="Planned Shipment Advices Count",
+        compute="_compute_planned_shipment_advice_ids",
     )
 
     is_fully_loaded_in_shipment = fields.Boolean(
@@ -72,6 +76,16 @@ class StockPicking(models.Model):
     loaded_waiting_quantity = fields.Float(
         "Waiting Quantity", compute="_compute_shipment_loaded_progress"
     )
+
+    @api.depends("move_ids.planned_shipment_advice_ids")
+    def _compute_planned_shipment_advice_ids(self):
+        for picking in self:
+            advices = picking.move_ids.planned_shipment_advice_ids
+            picking.planned_shipment_advice_ids = advices
+            picking.planned_shipment_advice_count = len(advices)
+
+    def _search_planned_shipment_advice_ids(self, operator, value):
+        return [("move_ids.planned_shipment_advice_ids", operator, value)]
 
     @api.depends("move_line_ids.shipment_advice_id")
     def _compute_loaded_in_shipment(self):
@@ -199,6 +213,20 @@ class StockPicking(models.Model):
         action["context"] = {"active_model": self._name, "active_ids": self.ids}
         return action
 
+    def action_view_planned_shipment_advices(self):
+        self.ensure_one()
+        action = self.env["ir.actions.actions"]._for_xml_id(
+            "shipment_advice.shipment_advice_action"
+        )
+        advices = self.planned_shipment_advice_ids
+        if len(advices) == 1:
+            action["views"] = [(False, "form")]
+            action["res_id"] = advices.id
+        else:
+            action["domain"] = [("id", "in", advices.ids)]
+            action["views"] = [x for x in action["views"] if x[1] != "calendar"]
+        return action
+
     def _plan_in_shipment(self, shipment_advice):
         """Plan the whole transfers content into the given shipment advice."""
         self.move_ids._plan_in_shipment(shipment_advice)
@@ -212,3 +240,24 @@ class StockPicking(models.Model):
         """Unload the whole transfers content from their related shipment advice."""
         self.package_level_ids._unload_from_shipment()
         self.move_line_ids._unload_from_shipment()
+
+    def _create_backorder(self):
+        backorders = super()._create_backorder()
+        for backorder in backorders:
+            original_picking = backorder.backorder_id
+            current_shipment_advice = (
+                original_picking.planned_shipment_advice_ids.filtered(
+                    lambda sa: sa.state in ("in_progress", "in_process")
+                )[:1]
+            )
+            other_shipment_advices = (
+                original_picking.planned_shipment_advice_ids - current_shipment_advice
+            )
+            if not current_shipment_advice or not other_shipment_advices:
+                continue
+
+            backorder.move_ids._unplan_from_shipment(current_shipment_advice)
+            backorder.move_ids._plan_in_shipment(other_shipment_advices)
+            original_picking.move_ids._unplan_from_shipment(other_shipment_advices)
+
+        return backorders

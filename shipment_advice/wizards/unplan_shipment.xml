@@ -31,6 +31,13 @@
                 >
                     <field name="move_ids" />
                 </group>
+                <group
+                    name="shipment"
+                    attrs="{'invisible': [('picking_ids', '=', []), ('move_ids', '=', [])]}"
+                >
+                    <field name="available_shipment_advice_ids" invisible="1" />
+                    <field name="shipment_advice_id" options="{'no_create': True}" />
+                </group>
                 <footer>
                     <button
                         name="action_unplan"
@@ -40,7 +47,12 @@
                         attrs="{'invisible': [('picking_ids', '=', []), ('move_ids', '=', [])]}"
                         data-hotkey="q"
                     />
-                    <button special="cancel" string="Cancel" class="btn-default" data-hotkey="z" />
+                    <button
+                        special="cancel"
+                        string="Cancel"
+                        class="btn-default"
+                        data-hotkey="z"
+                    />
                 </footer>
             </form>
         </field>

@@ -13,7 +13,7 @@ class Common(TransactionCase):
         super().setUpClass()
         cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
         # Configuration
-        cls.dock = cls.env.ref("shipment_advice.stock_dock_demo")
+        cls.dock = cls.env["stock.dock"].create({"name": "Dock"})
         cls.picking_type_out = cls.env.ref("stock.picking_type_out")
         cls.picking_type_out.default_location_dest_id = cls.env.ref(
             "stock.stock_location_customers"

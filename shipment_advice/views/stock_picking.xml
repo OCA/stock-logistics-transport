@@ -9,6 +9,7 @@
         <field name="arch" type="xml">
             <xpath expr="//button[@name='button_validate']" position="after">
                 <field name="is_fully_loaded_in_shipment" invisible="1" />
+                <field name="planned_shipment_advice_ids" invisible="1" />
                 <button
                     name="button_plan_in_shipment"
                     type="object"
@@ -43,15 +44,27 @@
                 position="before"
             >
                 <field
-                    name="shipment_advice_id"
+                    name="planned_shipment_advice_ids"
+                    widget="many2many_tags"
                     attrs="{'column_invisible': [('parent.picking_type_code', 'not in', ['incoming', 'outgoing'])]}"
-                    domain="[('state', 'not in', ('in_process', 'cancel', 'done'))]"
                     optional="show"
                 />
             </xpath>
-            <group name="other_infos" position="inside">
-                <field name="planned_shipment_advice_id" />
-            </group>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="action_view_planned_shipment_advices"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-file-text-o"
+                    attrs="{'invisible': [('planned_shipment_advice_count', '=', 0)]}"
+                >
+                    <field
+                        name="planned_shipment_advice_count"
+                        widget="statinfo"
+                        string="Shipment Advices"
+                    />
+                </button>
+            </xpath>
         </field>
     </record>
     <record id="vpicktree" model="ir.ui.view">
@@ -60,7 +73,11 @@
         <field name="inherit_id" ref="stock.vpicktree" />
         <field name="arch" type="xml">
             <field name="state" position="before">
-                <field name="planned_shipment_advice_id" optional="hide" />
+                <field
+                    name="planned_shipment_advice_ids"
+                    widget="many2many_tags"
+                    optional="hide"
+                />
             </field>
         </field>
     </record>
@@ -72,9 +89,9 @@
             <group position="before">
                 <separator />
                 <field
-                    name="planned_shipment_advice_id"
+                    name="planned_shipment_advice_ids"
                     string="Planned Shipment Advice"
-                    filter_domain="[('planned_shipment_advice_id', 'ilike', self)]"
+                    filter_domain="[('planned_shipment_advice_ids', 'ilike', self)]"
                 />
                 <filter
                     name="loaded_shipment_advice"
@@ -84,14 +101,7 @@
                 <filter
                     name="no_shipment_advice"
                     string="To plan in Shipment Advice"
-                    domain="[('move_ids.shipment_advice_id', '=', False), ('state', 'not in', ('cancel', 'done'))]"
-                />
-            </group>
-            <group position="inside">
-                <filter
-                    name="planned_shipment_advice"
-                    string="Planned Shipment Advice"
-                    context="{'group_by': 'planned_shipment_advice_id'}"
+                    domain="[('move_ids.planned_shipment_advice_ids', '=', False), ('state', 'not in', ('cancel', 'done'))]"
                 />
             </group>
         </field>

@@ -60,17 +60,18 @@ class StockMoveLine(models.Model):
             )
         for move_line in self:
             # Shipment has to be the planned one (if any)
-            planned_shipment = move_line.move_id.shipment_advice_id
-            if planned_shipment and planned_shipment != shipment_advice:
+            planned_shipments = move_line.move_id.planned_shipment_advice_ids
+            if planned_shipments and shipment_advice not in planned_shipments:
                 raise UserError(
                     _(
                         "You cannot load this into this shipment as it has been "
-                        "planned to be loaded in {}"
-                    ).format(planned_shipment.name)
+                        "planned to be loaded in %s",
+                        ", ".join(planned_shipments.mapped("name")),
+                    )
                 )
             # If no planned shipment, allow the loading only if the shipment
             # is not a planned one
-            elif not planned_shipment and shipment_advice.planned_move_ids:
+            elif not planned_shipments and shipment_advice.planned_move_ids:
                 raise UserError(
                     _(
                         "You cannot load this into this shipment because its "

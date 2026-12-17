@@ -135,7 +135,9 @@ class TestShipmentAdvice(Common):
         self.assertEqual(self.shipment_advice_out.state, "done")
         self.assertEqual(delivery.state, "done")
         self.assertEqual(pickup.state, "assigned")
-        self.assertEqual(pickup.move_ids.shipment_advice_id, self.shipment_advice_out)
+        self.assertEqual(
+            pickup.move_ids.planned_shipment_advice_ids, self.shipment_advice_out
+        )
         self.assertIn(pickup, self.shipment_advice_out.planned_picking_ids)
 
     def test_shipment_advice_done_backorder_policy_disabled(self):
@@ -276,3 +278,36 @@ class TestShipmentAdvice(Common):
     def test_shipment_name(self):
         self.assertTrue("OUT" in self.shipment_advice_out.name)
         self.assertTrue("IN" in self.shipment_advice_in.name)
+
+    def test_search_planned_shipment_advice_ids(self):
+        """Test searching stock.picking via computed planned_shipment_advice_ids."""
+        picking_planned = self.move_product_out1.picking_id
+        picking_unplanned = picking_planned.copy()
+        shipment_advice = self.shipment_advice_out
+
+        picking_planned.move_ids._plan_in_shipment(shipment_advice)
+        picking_unplanned.move_ids._unplan_from_shipment()
+
+        Picking = self.env["stock.picking"]
+        base_domain = [("id", "in", (picking_planned | picking_unplanned).ids)]
+
+        res_in = Picking.search(
+            base_domain + [("planned_shipment_advice_ids", "in", shipment_advice.ids)]
+        )
+        self.assertEqual(res_in, picking_planned)
+
+        res_ilike = Picking.search(
+            base_domain
+            + [("planned_shipment_advice_ids", "ilike", shipment_advice.name)]
+        )
+        self.assertEqual(res_ilike, picking_planned)
+
+        res_has_plan = Picking.search(
+            base_domain + [("planned_shipment_advice_ids", "!=", False)]
+        )
+        self.assertEqual(res_has_plan, picking_planned)
+
+        res_no_plan = Picking.search(
+            base_domain + [("planned_shipment_advice_ids", "=", False)]
+        )
+        self.assertEqual(res_no_plan, picking_unplanned)

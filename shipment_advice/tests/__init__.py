@@ -9,3 +9,4 @@ from . import test_shipment_advice_stock_user
 from . import test_shipment_advice_auto_close
 from . import test_shipment_advice_mail
 from . import test_shipment_advice_documents
+from . import test_multi_shipment_advice_plan
