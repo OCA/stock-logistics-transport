@@ -13,6 +13,9 @@ considered in the TourSolver calculation.
 
 On the backend, you can also configure:
 
+* the advanced settings of the TourSolver engine, one per line (e.g.
+  ``BalancingValue=WORKTIME``). They override the ones defined into the
+  TourSolver UI;
 * whether an export to the mobile application replaces the tours already
   exported (*Replace Existing Operational Planning*);
 * the number of days around today for which the fulfillment of the visits is

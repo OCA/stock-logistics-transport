@@ -465,6 +465,9 @@ class ToursolverTask(models.Model):
         backend = self.toursolver_backend_id
         options = backend._get_rqst_options_properties()
         options["maxOptimDuration"] = seconds_to_duration(backend.duration)
+        advanced_settings = backend._get_advanced_settings()
+        if advanced_settings:
+            options["advancedSettings"] = advanced_settings
         return options
 
     # Orders: the link between the pickings and the TourSolver visits

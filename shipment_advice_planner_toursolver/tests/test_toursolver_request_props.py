@@ -16,6 +16,19 @@ class TestToursolverDeliveryWindow(TestShipmentAdvicePlannerToursolverCommon):
         self.assertEqual(options["vehicleCode"], "deliveryIntermediateVehicle")
         self.assertFalse(options["useForbiddenTransitAreas"])
 
+    def test_advanced_settings(self):
+        self.backend.advanced_settings = False
+        rqst = self.task._prepare_optimize_request()
+        self.assertNotIn("advancedSettings", rqst["options"])
+        self.backend.advanced_settings = (
+            "BalancingCost=1\n  CostsWeights=balancing:5 \n\nBalancingValue=WORKTIME\n"
+        )
+        rqst = self.task._prepare_optimize_request()
+        self.assertEqual(
+            rqst["options"]["advancedSettings"],
+            ["BalancingCost=1", "CostsWeights=balancing:5", "BalancingValue=WORKTIME"],
+        )
+
     def test_rqst_orders_properties(self):
         rqst = self.task._prepare_optimize_request()
         orders = rqst["orders"]

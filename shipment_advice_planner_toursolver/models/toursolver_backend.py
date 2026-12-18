@@ -83,6 +83,12 @@ class TourSolverBackend(models.Model):
         "request",
         definition="definition_id.orders_definition",
     )
+    advanced_settings = fields.Text(
+        help="Advanced settings of the TourSolver engine, one per line (e.g. "
+        "'BalancingValue=WORKTIME'). They override the advanced settings "
+        "defined into the TourSolver UI (advancedSettings option of the "
+        "optimization requests).",
+    )
     organization = fields.Char(
         help="Organization identifier as specified in the Toursolver interface. If set, "
         "it's used to define how see the results in the Toursolver interface and to "
@@ -165,6 +171,12 @@ class TourSolverBackend(models.Model):
         result = self._get_backend_default_options()
         result.update(self._properties_to_dict(self.rqst_options_properties))
         return result
+
+    def _get_advanced_settings(self):
+        """Return the advanced settings to send to TourSolver"""
+        self.ensure_one()
+        lines = (self.advanced_settings or "").splitlines()
+        return [line.strip() for line in lines if line.strip()]
 
     def _get_rqst_orders_properties(self):
         self.ensure_one()

@@ -80,6 +80,12 @@
                                 to learn more.<br />
                             </p>
                             <field name="rqst_options_properties" />
+                            <group name="advanced_settings">
+                                <field
+                                    name="advanced_settings"
+                                    placeholder="BalancingValue=WORKTIME"
+                                />
+                            </group>
                         </page>
                         <page
                             string="Request Orders Properties"
