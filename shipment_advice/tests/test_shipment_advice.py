@@ -124,6 +124,22 @@ class TestShipmentAdvice(Common):
         )
         self.assertEqual(picking.state, "done")
 
+    def test_shipment_advice_done_keeps_pickup_planned(self):
+        """Pickups planned in an outgoing shipment are not unplanned on done."""
+        delivery = self.move_product_out1.picking_id
+        pickup = self.move_product_in1.picking_id
+        self.plan_records_in_shipment(self.shipment_advice_out, delivery | pickup)
+        self.progress_shipment_advice(self.shipment_advice_out)
+        self.load_records_in_shipment(self.shipment_advice_out, delivery)
+        self.shipment_advice_out.action_done()
+        self.assertEqual(self.shipment_advice_out.state, "done")
+        self.assertEqual(delivery.state, "done")
+        self.assertEqual(pickup.state, "assigned")
+        self.assertEqual(
+            pickup.move_ids.planned_shipment_advice_ids, self.shipment_advice_out
+        )
+        self.assertIn(pickup, self.shipment_advice_out.planned_picking_ids)
+
     def test_shipment_advice_done_backorder_policy_disabled(self):
         """Validating a shipment with no backorder policy should let partial
         transfers open.
@@ -262,3 +278,36 @@ class TestShipmentAdvice(Common):
     def test_shipment_name(self):
         self.assertTrue("OUT" in self.shipment_advice_out.name)
         self.assertTrue("IN" in self.shipment_advice_in.name)
+
+    def test_search_planned_shipment_advice_ids(self):
+        """Test searching stock.picking via computed planned_shipment_advice_ids."""
+        picking_planned = self.move_product_out1.picking_id
+        picking_unplanned = picking_planned.copy()
+        shipment_advice = self.shipment_advice_out
+
+        picking_planned.move_ids._plan_in_shipment(shipment_advice)
+        picking_unplanned.move_ids._unplan_from_shipment()
+
+        Picking = self.env["stock.picking"]
+        base_domain = [("id", "in", (picking_planned | picking_unplanned).ids)]
+
+        res_in = Picking.search(
+            base_domain + [("planned_shipment_advice_ids", "in", shipment_advice.ids)]
+        )
+        self.assertEqual(res_in, picking_planned)
+
+        res_ilike = Picking.search(
+            base_domain
+            + [("planned_shipment_advice_ids", "ilike", shipment_advice.name)]
+        )
+        self.assertEqual(res_ilike, picking_planned)
+
+        res_has_plan = Picking.search(
+            base_domain + [("planned_shipment_advice_ids", "!=", False)]
+        )
+        self.assertEqual(res_has_plan, picking_planned)
+
+        res_no_plan = Picking.search(
+            base_domain + [("planned_shipment_advice_ids", "=", False)]
+        )
+        self.assertEqual(res_no_plan, picking_unplanned)

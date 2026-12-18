@@ -7,14 +7,22 @@
         <field name="model">stock.picking</field>
         <field name="inherit_id" ref="stock.view_picking_form" />
         <field name="arch" type="xml">
-            <header position="inside">
+            <xpath expr="//button[@name='button_validate']" position="after">
                 <field name="is_fully_loaded_in_shipment" invisible="1" />
+                <field name="planned_shipment_advice_ids" invisible="1" />
                 <button
                     name="button_plan_in_shipment"
                     type="object"
                     string="Plan in shipment"
                     class="btn-primary"
-                    attrs="{'invisible': ['|', '|', ('planned_shipment_advice_id', '!=', False), ('picking_type_code', '!=', 'outgoing'), ('state', 'in', ('cancel', 'done'))]}"
+                    attrs="{'invisible': ['|', ('picking_type_code', 'not in', ['outgoing', 'incoming']), ('state', 'in', ('cancel', 'done'))]}"
+                />
+                <button
+                    name="button_unplan_in_shipment"
+                    type="object"
+                    string="Unplan from shipment"
+                    class="btn-primary"
+                    attrs="{'invisible': ['|', '|', ('planned_shipment_advice_ids', '=', []), ('picking_type_code', 'not in', ['outgoing', 'incoming']), ('state', 'in', ('cancel', 'done'))]}"
                 />
                 <button
                     name="button_load_in_shipment"
@@ -30,20 +38,33 @@
                     class="btn-primary"
                     attrs="{'invisible': ['|', '|', ('is_fully_loaded_in_shipment', '=', False), ('picking_type_code', '!=', 'outgoing'), ('state', 'in', ('cancel', 'done'))]}"
                 />
-            </header>
+            </xpath>
             <xpath
                 expr="//field[@name='move_ids_without_package']/tree/button[@name='action_show_details']"
                 position="before"
             >
                 <field
-                    name="shipment_advice_id"
+                    name="planned_shipment_advice_ids"
+                    widget="many2many_tags"
                     attrs="{'column_invisible': [('parent.picking_type_code', 'not in', ['incoming', 'outgoing'])]}"
                     optional="show"
                 />
             </xpath>
-            <group name="other_infos" position="inside">
-                <field name="planned_shipment_advice_id" />
-            </group>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="action_view_planned_shipment_advices"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-file-text-o"
+                    attrs="{'invisible': [('planned_shipment_advice_count', '=', 0)]}"
+                >
+                    <field
+                        name="planned_shipment_advice_count"
+                        widget="statinfo"
+                        string="Shipment Advices"
+                    />
+                </button>
+            </xpath>
         </field>
     </record>
     <record id="vpicktree" model="ir.ui.view">
@@ -52,23 +73,14 @@
         <field name="inherit_id" ref="stock.vpicktree" />
         <field name="arch" type="xml">
             <field name="state" position="before">
-                <field name="planned_shipment_advice_id" optional="hide" />
+                <field
+                    name="planned_shipment_advice_ids"
+                    widget="many2many_tags"
+                    optional="hide"
+                />
             </field>
         </field>
     </record>
-    <record id="vpicktree_planned_shipment_advice_order" model="ir.ui.view">
-        <field name="name">stock.picking.tree.inherit</field>
-        <field name="model">stock.picking</field>
-        <field name="inherit_id" ref="shipment_advice.vpicktree" />
-        <field name="mode">primary</field>
-        <field name="priority">101</field>
-        <field name="arch" type="xml">
-            <field name="name" position="before">
-                <field name="sequence_in_shipment_advice" widget="handle" />
-            </field>
-        </field>
-    </record>
-
    <record id="view_picking_internal_search" model="ir.ui.view">
         <field name="name">stock.picking.search.inherit</field>
         <field name="model">stock.picking</field>
@@ -77,9 +89,9 @@
             <group position="before">
                 <separator />
                 <field
-                    name="planned_shipment_advice_id"
+                    name="planned_shipment_advice_ids"
                     string="Planned Shipment Advice"
-                    filter_domain="[('planned_shipment_advice_id', 'ilike', self)]"
+                    filter_domain="[('planned_shipment_advice_ids', 'ilike', self)]"
                 />
                 <filter
                     name="loaded_shipment_advice"
@@ -89,14 +101,7 @@
                 <filter
                     name="no_shipment_advice"
                     string="To plan in Shipment Advice"
-                    domain="[('move_ids.shipment_advice_id', '=', False), ('state', 'not in', ('cancel', 'done'))]"
-                />
-            </group>
-            <group position="inside">
-                <filter
-                    name="planned_shipment_advice"
-                    string="Planned Shipment Advice"
-                    context="{'group_by': 'planned_shipment_advice_id'}"
+                    domain="[('move_ids.planned_shipment_advice_ids', '=', False), ('state', 'not in', ('cancel', 'done'))]"
                 />
             </group>
         </field>

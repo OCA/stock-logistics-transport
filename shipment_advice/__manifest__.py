@@ -4,8 +4,8 @@
 {
     "name": "Shipment Advice",
     "summary": "Manage your (un)loading process through shipment advices.",
-    "version": "16.0.1.13.0",
-    "author": "Camptocamp, Odoo Community Association (OCA)",
+    "version": "16.0.1.14.0",
+    "author": "Camptocamp,BCIM,ACSONE SA/NV,Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/stock-logistics-transport",
     "category": "Warehouse Management",
     "depends": [

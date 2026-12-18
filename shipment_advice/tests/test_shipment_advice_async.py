@@ -298,4 +298,4 @@ class TestShipmentAdvice(Common):
         self.assertEqual(picking.state, "done")
         self.assertEqual(len(self.shipment_advice_out.planned_move_ids), 2)
         self.assertTrue(picking.backorder_ids)
-        self.assertFalse(picking.backorder_ids.move_ids.shipment_advice_id)
+        self.assertFalse(picking.backorder_ids.move_ids.planned_shipment_advice_ids)

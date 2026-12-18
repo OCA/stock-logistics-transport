@@ -15,7 +15,7 @@ class TestShipmentAdvicePlannerCommon(TransactionCase):
         }
         cls.warehouse = cls.env.ref("stock.warehouse0")
         cls.warehouse2 = cls.env.ref("stock.stock_warehouse_shop0")
-        cls.dock = cls.env.ref("shipment_advice.stock_dock_demo")
+        cls.dock = cls.env["stock.dock"].create({"name": "Dock"})
 
     def setUp(self):
         super().setUp()

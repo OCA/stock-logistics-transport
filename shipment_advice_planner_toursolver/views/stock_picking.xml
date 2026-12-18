@@ -7,7 +7,7 @@
         <field name="model">stock.picking</field>
         <field name="inherit_id" ref="shipment_advice.view_picking_form" />
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='planned_shipment_advice_id']" position="after">
+            <xpath expr="//group[@name='other_infos']" position="inside">
                 <field name="toursolver_task_id" />
             </xpath>
         </field>

@@ -33,13 +33,6 @@
                         states="draft"
                     />
                     <button
-                        name="action_send_email"
-                        type="object"
-                        string="Send by Email"
-                        class="btn-secondary"
-                        states="confirmed,in_progress"
-                    />
-                    <button
                         name="action_in_progress"
                         type="object"
                         string="Start"
@@ -52,6 +45,13 @@
                         string="Mark as done"
                         class="btn-primary"
                         states="in_progress,error"
+                    />
+                    <button
+                        name="action_send_email"
+                        type="object"
+                        string="Send by Email"
+                        class="btn-secondary"
+                        states="confirmed,in_progress"
                     />
                     <button
                         name="action_cancel"
@@ -78,8 +78,8 @@
                     role="alert"
                     attrs="{'invisible': [('state', '!=', 'error')]}"
                 >
-                    <field name="error_message" />
-                    </div>
+                    <field name="error_message" readonly="1" />
+                </div>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button
@@ -87,11 +87,10 @@
                             type="object"
                             class="oe_stat_button"
                             icon="fa-truck"
-                            states="draft,confirmed"
-                            attrs="{'invisible': [('planned_picking_ids', '=', [])]}"
+                            attrs="{'invisible': ['|', ('state', '=', 'cancel'), ('planned_picking_ids', '=', [])]}"
                         >
                             <field
-                                string="Planned"
+                                string="Planned transfers"
                                 name="planned_pickings_count"
                                 widget="statinfo"
                             />
@@ -101,8 +100,7 @@
                             type="object"
                             class="oe_stat_button"
                             icon="fa-list"
-                            states="draft,confirmed"
-                            attrs="{'invisible': [('planned_move_ids', '=', [])]}"
+                            attrs="{'invisible': ['|', ('state', '=', 'cancel'), ('planned_move_ids', '=', [])]}"
                         >
                             <field
                                 string="Planned bulk"
@@ -115,8 +113,7 @@
                             type="object"
                             class="oe_stat_button"
                             icon="fa-truck"
-                            states="in_progress"
-                            attrs="{'invisible': ['|', ('shipment_type', '!=', 'outgoing'), ('loaded_picking_ids', '=', [])]}"
+                            attrs="{'invisible': ['|', '|', ('state', 'not in', ['in_progress', 'done']), ('shipment_type', '!=', 'outgoing'), ('loaded_picking_ids', '=', [])]}"
                         >
                             <field
                                 string="Loaded"
@@ -129,8 +126,7 @@
                             type="object"
                             class="oe_stat_button"
                             icon="fa-list"
-                            states="in_progress"
-                            attrs="{'invisible': ['|', ('shipment_type', '!=', 'outgoing'), ('loaded_move_line_without_package_ids', '=', [])]}"
+                            attrs="{'invisible': ['|', '|', ('state', 'not in', ['in_progress', 'done']), ('shipment_type', '!=', 'outgoing'), ('loaded_move_line_without_package_ids', '=', [])]}"
                         >
                             <field
                                 string="Loaded bulk"
@@ -143,8 +139,7 @@
                             type="object"
                             class="oe_stat_button"
                             icon="fa-cubes"
-                            states="in_progress"
-                            attrs="{'invisible': ['|', ('shipment_type', '!=', 'outgoing'), ('loaded_package_ids', '=', [])]}"
+                            attrs="{'invisible': ['|', '|', ('state', 'not in', ['in_progress', 'done']), ('shipment_type', '!=', 'outgoing'), ('loaded_package_ids', '=', [])]}"
                         >
                             <field
                                 string="Loaded packages"
@@ -157,8 +152,7 @@
                             type="object"
                             class="oe_stat_button"
                             icon="fa-list"
-                            states="in_progress"
-                            attrs="{'invisible': ['|', ('shipment_type', '!=', 'outgoing')]}"
+                            attrs="{'invisible': ['|', ('state', '!=', 'in_progress'), ('shipment_type', '!=', 'outgoing')]}"
                         >
                             <field
                                 string="To load"
@@ -172,7 +166,6 @@
                             string="Loading Progress"
                             class="oe_stat_button"
                             icon="fa-tasks"
-                            states="in_progress"
                             attrs="{'invisible': ['|', '|', ('shipment_type', '!=', 'outgoing'), ('loaded_picking_ids', '=', []), ('state', '!=', 'in_progress')]}"
                         />
                         <button
@@ -230,9 +223,9 @@
                         <page
                             string="Lading"
                             name="loaded_move_lines_without_package"
-                            attrs="{'invisible': [('state', 'in', ('draft', 'confirmed'))]}"
+                            attrs="{'invisible': ['|', ('state', 'in', ('draft', 'confirmed')), ('shipment_type', '!=', 'outgoing')]}"
                         >
-                            <span class="o_horizontal_separator">Bulk content</span>
+                            <h2>Bulk content</h2>
                             <field
                                 name="loaded_move_line_without_package_ids"
                                 widget="many2many"
@@ -249,7 +242,7 @@
                                     <field name="state" />
                                 </tree>
                             </field>
-                            <span class="o_horizontal_separator">Package content</span>
+                            <h2>Package content</h2>
                             <field
                                 name="loaded_package_level_ids"
                                 nolabel="1"

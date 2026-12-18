@@ -7,12 +7,13 @@
         <field name="model">wizard.unplan.shipment</field>
         <field name="arch" type="xml">
             <form string="Unplan from Shipment Advice">
-                <strong style="color: red;">
-                    <field
-                        name="warning"
-                        attrs="{'invisible': [('warning', '=', False)]}"
-                    />
-                </strong>
+                <div
+                    class="alert alert-warning"
+                    role="alert"
+                    attrs="{'invisible': [('warning', '=', False)]}"
+                >
+                    <field name="warning" />
+                </div>
                 <group
                     name="pickings"
                     attrs="{'invisible': [('picking_ids', '=', [])]}"
@@ -30,6 +31,13 @@
                 >
                     <field name="move_ids" />
                 </group>
+                <group
+                    name="shipment"
+                    attrs="{'invisible': [('picking_ids', '=', []), ('move_ids', '=', [])]}"
+                >
+                    <field name="available_shipment_advice_ids" invisible="1" />
+                    <field name="shipment_advice_id" options="{'no_create': True}" />
+                </group>
                 <footer>
                     <button
                         name="action_unplan"
@@ -37,8 +45,14 @@
                         string="Validate"
                         class="btn-primary"
                         attrs="{'invisible': [('picking_ids', '=', []), ('move_ids', '=', [])]}"
+                        data-hotkey="q"
                     />
-                    <button special="cancel" string="Cancel" class="btn-default" />
+                    <button
+                        special="cancel"
+                        string="Cancel"
+                        class="btn-default"
+                        data-hotkey="z"
+                    />
                 </footer>
             </form>
         </field>
