@@ -10,5 +10,5 @@ class ShipmentAdvicePlanner(models.TransientModel):
 
     def _init_toursolver_task(self, warehouse, pickings_to_plan):
         task = super()._init_toursolver_task(warehouse, pickings_to_plan)
-        task._toursolver_process()
+        task._delay_optimization()
         return task

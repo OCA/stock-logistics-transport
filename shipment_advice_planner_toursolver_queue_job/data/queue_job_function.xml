@@ -8,8 +8,9 @@
             name="model_id"
             ref="shipment_advice_planner_toursolver.model_toursolver_task"
         />
-    <field name="method">_toursolver_send_request</field>
+    <field name="method">_send_optimization_request</field>
     <field name="channel_id" ref="toursolver_channel" />
+    <field name="retry_pattern" eval="{1: 30, 3: 60, 5: 300}" />
     </record>
 
     <record id="job_function_toursolver_check_status" model="queue.job.function">
@@ -17,8 +18,9 @@
             name="model_id"
             ref="shipment_advice_planner_toursolver.model_toursolver_task"
         />
-    <field name="method">_toursolver_check_status</field>
+    <field name="method">_check_optimization_status</field>
     <field name="channel_id" ref="toursolver_channel" />
+    <field name="retry_pattern" eval="{1: 30, 3: 60, 5: 300}" />
     </record>
 
     <record id="job_function_toursolver_get_result" model="queue.job.function">
@@ -26,8 +28,9 @@
             name="model_id"
             ref="shipment_advice_planner_toursolver.model_toursolver_task"
         />
-    <field name="method">_toursolver_get_result</field>
+    <field name="method">_fetch_optimization_result</field>
     <field name="channel_id" ref="toursolver_channel" />
+    <field name="retry_pattern" eval="{1: 30, 3: 60, 5: 300}" />
     </record>
 
 </odoo>
