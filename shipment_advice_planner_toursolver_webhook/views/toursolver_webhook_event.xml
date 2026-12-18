@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 ACSONE SA/NV
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+
+    <record model="ir.ui.view" id="toursolver_webhook_event_form_view">
+        <field name="model">toursolver.webhook.event</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false">
+                <header>
+                    <button
+                        name="button_process"
+                        type="object"
+                        string="Process Again"
+                        states="failed,ignored"
+                        groups="base.group_system"
+                    />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="backend_id" />
+                            <field name="process" />
+                            <field name="object_type" />
+                            <field name="object_id" />
+                            <field name="event_type" />
+                        </group>
+                        <group>
+                            <field name="event_creator" />
+                            <field name="event_date" />
+                            <field name="create_date" string="Received on" />
+                            <field name="processed_date" />
+                            <field name="task_id" />
+                        </group>
+                    </group>
+                    <field
+                        name="error_message"
+                        attrs="{'invisible': [('error_message', '=', False)]}"
+                        class="text-danger"
+                    />
+                    <notebook>
+                        <page string="Payload" name="payload">
+                            <field name="payload_text" widget="ace" />
+                        </page>
+                        <page
+                            string="Visits"
+                            name="visits"
+                            attrs="{'invisible': [('visit_ids', '=', [])]}"
+                        >
+                            <field name="visit_ids" />
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="toursolver_webhook_event_tree_view">
+        <field name="model">toursolver.webhook.event</field>
+        <field name="arch" type="xml">
+            <tree
+                create="false"
+                decoration-danger="state == 'failed'"
+                decoration-muted="state == 'ignored'"
+            >
+                <field name="create_date" string="Received on" />
+                <field name="backend_id" optional="hide" />
+                <field name="process" />
+                <field name="object_type" optional="hide" />
+                <field name="object_id" />
+                <field name="event_creator" />
+                <field name="task_id" optional="show" />
+                <field name="state" />
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="toursolver_webhook_event_search_view">
+        <field name="model">toursolver.webhook.event</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="object_id" />
+                <field name="object_type" />
+                <field name="backend_id" />
+                <field name="task_id" />
+                <filter
+                    name="failed"
+                    string="Failed"
+                    domain="[('state', '=', 'failed')]"
+                />
+                <filter
+                    name="pending"
+                    string="Pending"
+                    domain="[('state', '=', 'pending')]"
+                />
+                <group expand="0" string="Group By">
+                    <filter
+                        name="group_by_process"
+                        string="Webhook"
+                        context="{'group_by': 'process'}"
+                    />
+                    <filter
+                        name="group_by_type"
+                        string="Type"
+                        context="{'group_by': 'object_type'}"
+                    />
+                    <filter
+                        name="group_by_state"
+                        string="Status"
+                        context="{'group_by': 'state'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="toursolver_webhook_event_act_window">
+        <field name="name">Webhook Events</field>
+        <field name="res_model">toursolver.webhook.event</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record model="ir.ui.menu" id="toursolver_webhook_event_menu">
+        <field name="name">Webhook Events</field>
+        <field
+            name="parent_id"
+            ref="shipment_advice_planner_toursolver.toursolver_setting_menu"
+        />
+        <field name="action" ref="toursolver_webhook_event_act_window" />
+        <field name="sequence" eval="110" />
+    </record>
+
+</odoo>
