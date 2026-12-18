@@ -44,7 +44,13 @@ class TestShipmentAdvicePlan(Common):
             self.env["stock.picking"]
             .with_context(active_shipment_advice_id=self.shipment_advice_out.id)
             .search(
-                [("move_ids.shipment_advice_id", "=", self.shipment_advice_out.id)],
+                [
+                    (
+                        "move_ids.planned_shipment_advice_ids",
+                        "in",
+                        self.shipment_advice_out.ids,
+                    )
+                ],
                 order="sequence_in_shipment_advice",
             )
         )
@@ -54,7 +60,13 @@ class TestShipmentAdvicePlan(Common):
         self.env["stock.picking"].with_context(
             active_shipment_advice_id=self.shipment_advice_out.id
         ).search_count(
-            [("move_ids.shipment_advice_id", "=", self.shipment_advice_out.id)],
+            [
+                (
+                    "move_ids.planned_shipment_advice_ids",
+                    "in",
+                    self.shipment_advice_out.ids,
+                )
+            ],
         )
 
         # test the same is reflected when searching at stock.move level
@@ -62,7 +74,7 @@ class TestShipmentAdvicePlan(Common):
             self.env["stock.move"]
             .with_context(active_shipment_advice_id=self.shipment_advice_out.id)
             .search(
-                [("shipment_advice_id", "=", self.shipment_advice_out.id)],
+                [("planned_shipment_advice_ids", "in", self.shipment_advice_out.ids)],
                 order="picking_sequence_in_shipment_advice",
             )
         )
@@ -73,7 +85,7 @@ class TestShipmentAdvicePlan(Common):
         self.env["stock.move"].with_context(
             active_shipment_advice_id=self.shipment_advice_out.id
         ).search_count(
-            [("shipment_advice_id", "=", self.shipment_advice_out.id)],
+            [("planned_shipment_advice_ids", "in", self.shipment_advice_out.ids)],
         )
 
         # test same picking planned in different shipment advices might have different
