@@ -62,7 +62,8 @@ class TestPickingCanBePlanned(TestShipmentAdvicePlannerCommon):
         self.assert_can_not_be_planned_in_shipment_advice(non_autgoing_picking)
         picking = self.pickings.filtered(lambda p: p.state == "assigned")[0]
         self.assert_picking_can_be_planned_in_shipment_advice(picking)
-        picking.planned_shipment_advice_id = self.env["shipment.advice"].create(
-            {"shipment_type": "outgoing"}
-        )
-        self.assert_can_not_be_planned_in_shipment_advice(non_autgoing_picking)
+        advice = self.env["shipment.advice"].create({"shipment_type": "outgoing"})
+        picking._plan_in_shipment(advice)
+        self.assert_can_not_be_planned_in_shipment_advice(picking)
+        advice.state = "error"
+        self.assert_picking_can_be_planned_in_shipment_advice(picking)
