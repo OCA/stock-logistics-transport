@@ -4,11 +4,15 @@
 {
     "name": "Shipment Advice Planner Toursolver",
     "summary": """Shipment advices planning by geo-optimization (TourSolver)""",
-    "version": "16.0.3.3.0",
+    "version": "16.0.4.0.0",
     "license": "AGPL-3",
     "author": "ACSONE SA/NV,Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/stock-logistics-transport",
-    "depends": ["shipment_advice_planner", "base_time_window"],
+    "depends": [
+        "shipment_advice_planner",
+        "shipment_advice_partner_sorting",
+        "base_time_window",
+    ],
     "data": [
         # data
         "data/toursolver_backend.xml",
@@ -21,6 +25,7 @@
         "security/toursolver_task.xml",
         "security/toursolver_delivery_window.xml",
         "security/toursolver_request_props_definition.xml",
+        "security/toursolver_simulation.xml",
         # views
         "views/shipment_advice.xml",
         "views/toursolver_backend.xml",
@@ -29,6 +34,7 @@
         "views/stock_picking.xml",
         "views/toursolver_delivery_window.xml",
         "views/toursolver_task.xml",
+        "views/toursolver_simulation.xml",
         "views/res_partner.xml",
         # wizards
         "wizards/shipment_advice_planner.xml",
@@ -38,4 +44,5 @@
         "demo/toursolver_resource.xml",
         "demo/res_compnay.xml",
     ],
+    "maintainers": ["lmignon"],
 }

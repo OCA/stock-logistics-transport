@@ -1,9 +1,10 @@
 # Copyright 2021 Camptocamp SA
 # Copyright 2024 Michael Tietz (MT Software) <mtietz@mt-software.de>
 # Copyright 2025 Jacques-Etienne Baudoux (BCIM) <je@bcim.be>
+# Copyright 2026 ACSONE SA/NV (https://acsone.eu)
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl)
 
-from odoo import Command, _, api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.safe_eval import safe_eval
 
@@ -108,17 +109,16 @@ class ShipmentAdvice(models.Model):
         digits=(16, 2),
         compute="_compute_total_load",
     )
-    planned_move_ids = fields.One2many(
-        comodel_name="stock.move",
+    plan_ids = fields.One2many(
+        comodel_name="shipment.advice.plan",
         inverse_name="shipment_advice_id",
-        string="Planned content list",
-        states={
-            "draft": [("readonly", False)],
-            "confirmed": [("readonly", False)],
-            "in_progress": [("readonly", False)],
-        },
-        readonly=True,
-        check_company=True,
+        string="Planned Move Links",
+    )
+    planned_move_ids = fields.Many2many(
+        comodel_name="stock.move",
+        string="Planned Moves",
+        compute="_compute_planned_move_ids",
+        store=True,
     )
     planned_moves_count = fields.Integer(compute="_compute_count")
     planned_picking_ids = fields.One2many(
@@ -126,15 +126,6 @@ class ShipmentAdvice(models.Model):
         compute="_compute_picking_ids",
         string="Planned transfers",
     )
-
-    planned_picking_order_ids = fields.One2many(
-        "shipment.advice.planned.picking.order",
-        "shipment_advice_id",
-        string="Planned Pickings Order",
-        compute="_compute_planned_picking_order_ids",
-        store=True,
-    )
-
     planned_pickings_count = fields.Integer(compute="_compute_count")
     loaded_move_line_ids = fields.One2many(
         comodel_name="stock.move.line",
@@ -228,6 +219,11 @@ class ShipmentAdvice(models.Model):
         ),
     ]
 
+    @api.depends("plan_ids.move_id")
+    def _compute_planned_move_ids(self):
+        for shipment in self:
+            shipment.planned_move_ids = shipment.plan_ids.move_id
+
     def _default_run_in_queue_job(self):
         return self.env.user.company_id.shipment_advice_run_in_queue_job
 
@@ -251,10 +247,10 @@ class ShipmentAdvice(models.Model):
             )
         # Shipment with planned content, restrict the search to it
         if self.planned_move_ids:
-            domain.append(("move_id.shipment_advice_id", "=", self.id))
+            domain.append(("move_id.planned_shipment_advice_ids", "in", self.id))
         # Shipment without planned content, search for all unplanned moves
         else:
-            domain.append(("move_id.shipment_advice_id", "=", False))
+            domain.append(("move_id.planned_shipment_advice_ids", "=", False))
             # Restrict to shipment carrier delivery types (providers)
             if self.carrier_ids:
                 domain.extend(
@@ -301,6 +297,10 @@ class ShipmentAdvice(models.Model):
         """
         return True
 
+    def _get_email_planned_pickings(self):
+        self.ensure_one()
+        return self.planned_picking_ids.sorted(lambda picking: picking.id)
+
     @api.depends("loaded_move_line_ids.result_package_id.shipping_weight")
     def _compute_total_load(self):
         for shipment in self:
@@ -326,27 +326,6 @@ class ShipmentAdvice(models.Model):
             shipment.to_validate_picking_ids = self.env["stock.picking"].browse(
                 to_validate_picking_ids
             )
-
-    @api.depends("planned_picking_ids")
-    def _compute_planned_picking_order_ids(self):
-        for shipment in self:
-            # unplanned pickings
-            shipment.planned_picking_order_ids.filtered(
-                lambda it, s=shipment: it.stock_picking_id not in s.planned_picking_ids
-            ).unlink()
-            planned_pickings = [
-                Command.create(
-                    {
-                        "stock_picking_id": planned_picking.id,
-                        "sequence": 0,
-                    }
-                )
-                for planned_picking in (
-                    shipment.planned_picking_ids
-                    - shipment.planned_picking_order_ids.stock_picking_id
-                )
-            ]
-            shipment.planned_picking_order_ids = planned_pickings
 
     @api.depends(
         "loaded_move_line_ids.package_level_id.package_id",
@@ -421,7 +400,59 @@ class ShipmentAdvice(models.Model):
             shipment.state = "confirmed"
         return True
 
+    def _check_incoming_concurrent_reception(self):
+        """Prevent simultaneous reception on the same picking across advices."""
+        for shipment in self:
+            if shipment.shipment_type != "incoming":
+                continue
+            pickings = shipment.planned_picking_ids
+            if not pickings:
+                continue
+
+            # 1. Check if another open incoming advice is processing these
+            # pickings.
+            concurrent_plans = self.env["shipment.advice.plan"].search(
+                [
+                    ("move_id.picking_id", "in", pickings.ids),
+                    ("shipment_advice_id", "!=", shipment.id),
+                    ("shipment_advice_id.shipment_type", "=", "incoming"),
+                    ("shipment_advice_id.state", "=", "in_progress"),
+                ],
+                limit=1,
+            )
+            if concurrent_plans:
+                other_sa = concurrent_plans.shipment_advice_id
+                raise UserError(
+                    _(
+                        "Transfer %(picking)s is currently being received under "
+                        "Shipment Advice %(other_sa)s. Complete or reset "
+                        "%(other_sa)s before starting reception here.",
+                        picking=concurrent_plans.move_id.picking_id.display_name,
+                        other_sa=other_sa.display_name,
+                    )
+                )
+
+            # 2. Guard against qty_done already entered on the picking for
+            # another advice.
+            conflicting_lines = pickings.move_line_ids.filtered(
+                lambda ml: ml.qty_done > 0
+                and ml.shipment_advice_id
+                and ml.shipment_advice_id != shipment
+            )
+            if conflicting_lines:
+                other_sa = conflicting_lines[0].shipment_advice_id
+                raise UserError(
+                    _(
+                        "Transfer %(picking)s already has quantities entered for "
+                        "Shipment Advice %(other_sa)s. Validate %(other_sa)s first "
+                        "so its quantities are not received twice.",
+                        picking=conflicting_lines[0].picking_id.display_name,
+                        other_sa=other_sa.display_name,
+                    )
+                )
+
     def action_in_progress(self):
+        self._check_incoming_concurrent_reception()
         for shipment in self:
             if shipment.state != "confirmed":
                 raise UserError(
@@ -440,6 +471,11 @@ class ShipmentAdvice(models.Model):
             shipment.state = "in_progress"
         return True
 
+    def action_unplan_moves(self, moves):
+        """Unplan moves without affecting other shipment advices."""
+        self.ensure_one()
+        self.plan_ids.filtered(lambda p: p.move_id in moves).unlink()
+
     def _lock_records(self, records):
         """Lock records for the current SQL transaction."""
         if not records:
@@ -449,9 +485,12 @@ class ShipmentAdvice(models.Model):
 
     def action_done(self):
         self._check_action_done_allowed()
+        self._check_incoming_concurrent_reception()
         self = self.with_context(shipment_advice_ignore_auto_close=True)
         for shipment in self:
-            shipment._action_done()
+            shipment.with_context(
+                validating_shipment_advice_id=shipment.id
+            )._action_done()
         return True
 
     def _get_picking_to_process(self):
@@ -534,12 +573,24 @@ class ShipmentAdvice(models.Model):
     def _unplan_undone_moves(self):
         """Unplan moves that were not loaded and validated"""
         self.ensure_one()
-        if self.state != "in_process" or self.shipment_type != "outgoing":
+        if self.state != "in_process" or self.shipment_type not in (
+            "incoming",
+            "outgoing",
+        ):
             return
+
+        is_incoming_sa = self.shipment_type == "incoming"
         moves_to_unplan = (
             self.loaded_move_line_ids.move_id | self.planned_move_ids
-        ).filtered(lambda m: m.state not in ("cancel", "done") and not m.quantity_done)
-        moves_to_unplan.shipment_advice_id = False
+        ).filtered(
+            lambda m: (
+                m.state not in ("cancel", "done")
+                and not m.quantity_done
+                # Pickups are not loaded by the operator and stay planned
+                and (is_incoming_sa or m.picking_type_id.code != "incoming")
+            )
+        )
+        moves_to_unplan._unplan_from_shipment(self)
 
     def _postprocess_action_done(self, backorder_policy):
         self.ensure_one()
@@ -631,11 +682,6 @@ class ShipmentAdvice(models.Model):
         context.update({"active_shipment_advice_id": self.id})
         action["context"] = context
 
-        tree_view = self.env.ref(
-            "shipment_advice.vpicktree_planned_shipment_advice_order"
-        )
-        tree_view_index = action["views"].index((False, "tree"))
-        action["views"][tree_view_index] = (tree_view.id, "tree")
         return action
 
     def button_open_planned_moves(self):
@@ -687,6 +733,7 @@ class ShipmentAdvice(models.Model):
             domain += [
                 ("picking_type_id.warehouse_id", "=", self.warehouse_id.id),
                 ("id", "in", self.planned_picking_ids.ids),
+                ("picking_type_id.code", "=", self.shipment_type),
             ]
         else:
             domain += [
@@ -700,9 +747,9 @@ class ShipmentAdvice(models.Model):
             ]
             if self.planned_move_ids:
                 # and planned in the same shipment
-                domain.append(("move_ids.shipment_advice_id", "=", self.id))
+                domain.append(("move_id.planned_shipment_advice_ids", "in", self.id))
             else:
-                domain.append(("move_ids.shipment_advice_id", "=", False))
+                domain.append(("move_id.planned_shipment_advice_ids", "=", False))
             if self.carrier_ids:
                 domain.append(("carrier_id", "in", self.carrier_ids.ids))
         return domain
@@ -755,40 +802,3 @@ class ShipmentAdvice(models.Model):
             "target": "new",
             "context": ctx,
         }
-
-
-class ShipmentAdvicePlannedPickingOrder(models.Model):
-    _name = "shipment.advice.planned.picking.order"
-    _description = "Shipment Advice Planned Picking Order"
-    _order = "shipment_advice_id, sequence"
-    _check_company_auto = True
-
-    shipment_advice_id = fields.Many2one(
-        comodel_name="shipment.advice",
-        string="Shipment Advice",
-        required=True,
-        ondelete="cascade",
-        index=True,
-    )
-    stock_picking_id = fields.Many2one(
-        comodel_name="stock.picking",
-        string="Planned Picking",
-        required=True,
-        ondelete="cascade",
-        check_company=True,
-        index=True,
-    )
-    sequence = fields.Integer(default=0)
-    company_id = fields.Many2one(
-        related="shipment_advice_id.company_id",
-        store=True,
-        readonly=True,
-    )
-
-    _sql_constraints = [
-        (
-            "shipment_advice_planned_picking_uniq",
-            "unique(shipment_advice_id, stock_picking_id)",
-            "A stock picking can only be planned once per shipment advice.",
-        ),
-    ]

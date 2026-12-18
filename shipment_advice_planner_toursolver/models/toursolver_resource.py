@@ -47,3 +47,8 @@ class ToursolverResource(models.Model):
         )
         result["id"] = self.resource_id
         return result
+
+    def _get_operational_id(self):
+        """Return the login of the mobile user of the resource (mobileLogin)."""
+        self.ensure_one()
+        return self._get_resource_properties().get("mobileLogin")

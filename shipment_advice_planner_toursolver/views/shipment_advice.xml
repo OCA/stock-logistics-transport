@@ -9,18 +9,50 @@
         <field name="arch" type="xml">
             <header position="inside">
                 <field name="is_create_toursolver_task_allowed" invisible="1" />
-                    <button
+                <field name="toursolver_tour_id" invisible="1" />
+                <field name="toursolver_picking_to_send_ids" invisible="1" />
+                <button
                     name="create_toursolver_task"
                     type="object"
-                    string="Create TourSolver Task"
+                    string="Optimize with TourSolver"
                     attrs="{'invisible': [('is_create_toursolver_task_allowed', '=', False)]}"
                 />
+                <button
+                    name="action_toursolver_send_pickings"
+                    type="object"
+                    string="Send to TourSolver"
+                    attrs="{'invisible': [('toursolver_picking_to_send_ids', '=', [])]}"
+                />
+                <button
+                    name="action_toursolver_sync"
+                    type="object"
+                    string="Sync from TourSolver"
+                    attrs="{'invisible': [('toursolver_tour_id', '=', False)]}"
+                />
+                <button
+                    name="action_toursolver_export_operational_planning"
+                    type="object"
+                    string="Export to Mobile App"
+                    attrs="{'invisible': [('toursolver_tour_id', '=', False)]}"
+                />
+            </header>
+            <header position="after">
+                <div
+                    class="alert alert-warning mb-0"
+                    role="alert"
+                    attrs="{'invisible': [('toursolver_sync_warning', '=', False)]}"
+                >
+                    <field name="toursolver_sync_warning" />
+                </div>
             </header>
             <page name="carriers" position="after">
                 <page name="toursolver" string="Toursolver">
                     <group>
                         <field name="toursolver_resource_id" />
                         <field name="toursolver_task_id" />
+                        <field name="toursolver_simulation_id" />
+                        <field name="toursolver_tour_id" />
+                        <field name="toursolver_operational_planning_export_date" />
                     </group>
                     <group name="torusolver_stats" string="Stats">
                         <group name="stats right">
