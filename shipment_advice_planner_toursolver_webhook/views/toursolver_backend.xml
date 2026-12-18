@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 ACSONE SA/NV
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+
+    <record model="ir.ui.view" id="toursolver_backend_form_webhook">
+        <field name="model">toursolver.backend</field>
+        <field
+            name="inherit_id"
+            ref="shipment_advice_planner_toursolver.toursolver_backend_form_view"
+        />
+        <field name="arch" type="xml">
+            <widget name="web_ribbon" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button
+                        name="action_view_webhook_events"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-exchange"
+                        attrs="{'invisible': [('support_webhook', '=', False)]}"
+                    >
+                        <field
+                            name="webhook_event_failed_count"
+                            string="Failed Events"
+                            widget="statinfo"
+                        />
+                    </button>
+                </div>
+            </widget>
+            <notebook position="inside">
+                <page string="Webhook" name="webhook_config">
+                    <p class="text-muted">
+                        Register each enabled URL into the matching field of
+                        TourSolver (Settings / Webhooks). The URLs are the only
+                        authentication of the calls: keep them secret.
+                    </p>
+                    <group>
+                        <group string="Webhooks" name="webhook_processes">
+                            <field name="webhook_auto_export" />
+                            <field
+                                name="webhook_auto_export_url"
+                                widget="CopyClipboardChar"
+                                groups="base.group_system"
+                                attrs="{'invisible': [('webhook_auto_export', '=', False)]}"
+                            />
+                            <field name="webhook_manual_export" />
+                            <field
+                                name="webhook_manual_export_url"
+                                widget="CopyClipboardChar"
+                                groups="base.group_system"
+                                attrs="{'invisible': [('webhook_manual_export', '=', False)]}"
+                            />
+                            <field name="webhook_fulfillment" />
+                            <field
+                                name="webhook_fulfillment_url"
+                                widget="CopyClipboardChar"
+                                groups="base.group_system"
+                                attrs="{'invisible': [('webhook_fulfillment', '=', False)]}"
+                            />
+                            <field name="support_webhook" invisible="1" />
+                            <button
+                                name="action_generate_webhook_token"
+                                type="object"
+                                string="Generate new URLs"
+                                confirm="The current URLs will no longer be accepted: the new ones must be registered into TourSolver. Continue?"
+                                class="btn-link"
+                                icon="fa-refresh"
+                                colspan="2"
+                                groups="base.group_system"
+                                attrs="{'invisible': [('support_webhook', '=', False)]}"
+                            />
+                        </group>
+                        <group
+                            string="Events"
+                            name="webhook_events"
+                            attrs="{'invisible': [('support_webhook', '=', False)]}"
+                        >
+                            <label for="webhook_event_retention_days" />
+                            <div>
+                                <field
+                                    name="webhook_event_retention_days"
+                                    class="oe_inline"
+                                />
+                                <span> days</span>
+                            </div>
+                        </group>
+                    </group>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+</odoo>

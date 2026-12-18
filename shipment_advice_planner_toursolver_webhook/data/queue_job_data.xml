@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 ACSONE SA/NV
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo noupdate="1">
+
+    <record model="queue.job.channel" id="queue_job_channel_toursolver_webhook">
+        <field name="name">toursolver_webhook</field>
+        <field name="parent_id" ref="queue_job.channel_root" />
+    </record>
+
+    <record
+        id="job_function_toursolver_webhook_event_process"
+        model="queue.job.function"
+    >
+        <field name="model_id" ref="model_toursolver_webhook_event" />
+        <field name="method">_process</field>
+        <field name="channel_id" ref="queue_job_channel_toursolver_webhook" />
+    </record>
+
+</odoo>
