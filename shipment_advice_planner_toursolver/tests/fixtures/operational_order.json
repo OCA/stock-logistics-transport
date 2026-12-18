@@ -1,0 +1,34 @@
+{
+  "id": "operational-order-1",
+  "operationalResourceId": "d1@email.com",
+  "order": {
+    "id": "31_delivery",
+    "label": "Customer Name",
+    "customerId": "6888",
+    "fixedVisitDuration": "00:03",
+    "timeWindows": [{"beginTime": "08:00", "endTime": "23:59"}]
+  },
+  "plannedOrder": {
+    "resourceId": "D1",
+    "dayId": "1",
+    "stopId": "31_delivery",
+    "stopPosition": 15,
+    "stopType": 0,
+    "stopDriveTime": "00:08",
+    "stopStartTime": "15:18:10",
+    "stopDuration": "00:03",
+    "stopStatus": 0
+  },
+  "status": "FINISHED",
+  "simulationId": "7FFFFE79906B42C27iTIDFHlQT2UHxnPr7yFzg",
+  "simulationDayId": "1",
+  "tenantId": "fake-tenant-id",
+  "start": 1765530000000,
+  "end": 1765530300000,
+  "achievementStart": 1765530000000,
+  "achievementEnd": 1765530300000,
+  "achievementStartLat": 50.6436548,
+  "achievementStartLon": 4.6864819,
+  "achievementComment": "Left at the reception",
+  "lastSynchroStatusChange": 1765530300000
+}

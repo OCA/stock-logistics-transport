@@ -8,3 +8,6 @@ from . import stock_picking
 from . import toursolver_delivery_window
 from . import res_partner
 from . import shipment_advice
+from . import toursolver_simulation
+from . import toursolver_tour
+from . import toursolver_visit

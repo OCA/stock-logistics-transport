@@ -27,6 +27,9 @@ class ShipmentAdvicePlanner(models.TransientModel):
     toursolver_task_id = fields.Many2one(
         comodel_name="toursolver.task", string="Toursolver Task", readonly=True
     )
+    toursolver_tour_id = fields.Many2one(
+        comodel_name="toursolver.tour", string="Toursolver Tour", readonly=True
+    )
 
     toursolver_force_delivery_first = fields.Boolean(
         string="Force Delivery First",
@@ -43,6 +46,7 @@ class ShipmentAdvicePlanner(models.TransientModel):
             {
                 "toursolver_resource_id": self.toursolver_resource_id.id,
                 "toursolver_task_id": self.toursolver_task_id.id,
+                "toursolver_tour_id": self.toursolver_tour_id.id,
                 "partner_sorting_enabled": bool(self.toursolver_task_id),
             }
         )

@@ -21,10 +21,23 @@
                         states="in_progress"
                     />
                     <button
-                        name="button_get_result"
+                        name="button_fetch_result"
                         type="object"
                         string="Get Result"
                         states="success"
+                    />
+                    <button
+                        name="button_resync_simulation"
+                        type="object"
+                        string="Sync From TourSolver"
+                        attrs="{'invisible': ['|', ('state', '!=', 'done'), ('simulation_id', '=', False)]}"
+                        help="Read the result again from TourSolver to apply the changes made to the simulation"
+                    />
+                    <button
+                        name="button_export_to_operational_planning"
+                        type="object"
+                        string="Export to Mobile App"
+                        attrs="{'invisible': ['|', ('state', '!=', 'done'), ('simulation_id', '=', False)]}"
                     />
                     <button
                         name="button_cancel"
@@ -72,7 +85,10 @@
                         <group>
                             <field name="dock_id" />
                             <field name="task_id" />
+                            <field name="submission_date" />
                             <field name="toursolver_status" />
+                            <field name="simulation_id" />
+                            <field name="operational_planning_export_date" />
 
                         </group>
                     </group>

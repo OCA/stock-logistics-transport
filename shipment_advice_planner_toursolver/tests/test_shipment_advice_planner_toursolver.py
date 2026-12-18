@@ -6,18 +6,16 @@ import json
 from unittest.mock import patch
 
 from freezegun import freeze_time
-from vcr_unittest import VCRTestCase
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.exceptions import UserError
-from odoo.tools import mute_logger
 
+from ..exceptions import ToursolverApiError, ToursolverTemporaryError
+from ..models.tools import duration_to_hours
 from .common import TestShipmentAdvicePlannerToursolverCommon
 
 
-class TestShipmentAdvicePlannerToursolver(
-    VCRTestCase, TestShipmentAdvicePlannerToursolverCommon
-):
+class TestShipmentAdvicePlannerToursolver(TestShipmentAdvicePlannerToursolverCommon):
     def test_wizard_plans_delivery_and_pickup_in_one_tour(self):
         delivery = self.pickings.filtered(
             lambda picking: (
@@ -70,7 +68,7 @@ class TestShipmentAdvicePlannerToursolver(
         self.assertEqual(len(task), 1)
         self.assertEqual(task.picking_ids, pickings)
         self.assertTrue(task.force_delivery_first)
-        request = task._toursolver_post_json_request()
+        request = task._prepare_optimize_request()
         order_types = {order["id"]: order["type"] for order in request["orders"]}
         delivery_id = f"{delivery.partner_id.id}_delivery"
         pickup_id = f"{pickup.partner_id.id}_pickup"
@@ -101,8 +99,10 @@ class TestShipmentAdvicePlannerToursolver(
         }
         task.request_data = base64.b64encode(json.dumps(request).encode())
         task.toursolver_status = "terminated"
-        with patch.object(type(task), "_toursolver_get", return_value=result):
-            task.button_get_result()
+        with patch.object(
+            type(task.toursolver_backend_id), "_api_tours_result", return_value=result
+        ), self._patch_status():
+            task.button_fetch_result()
         self.assertEqual(task.state, "done")
         shipment = task.shipment_advice_ids
         self.assertEqual(len(shipment), 1)
@@ -114,17 +114,6 @@ class TestShipmentAdvicePlannerToursolver(
         }
         self.assertEqual(sequences, {"delivery": 1, "pickup": 2})
 
-    def test_query_url(self):
-        expected_query_url = (
-            "https://geoservices.geoconcept.com/ToursolverCloud/api/ts/toursolver/"
-            "test?param1=param_1&param2=param_2&tsCloudApiKey=fake_api_key"
-        )
-        task = self._create_task()
-        query_url = task._toursolver_query_url(
-            action="test", param1="param_1", param2="param_2"
-        )
-        self.assertEqual(query_url, expected_query_url)
-
     def test_toursolver_task_creation(self):
         self.wizard_form.shipment_planning_method = "toursolver"
         wizard = self.wizard_form.save()
@@ -135,20 +124,29 @@ class TestShipmentAdvicePlannerToursolver(
         self.assertEqual(len(wizard.picking_to_plan_ids), 9)
         self.assertEqual(len(task.picking_ids), 9)
 
-    @mute_logger("TourSolver Connexion")
-    def test_task_send_request_fail_connexion(self):
+    def test_send_request_api_error(self):
         task = self._create_task()
-        task.button_send_request()
-        self.assertEqual(task.state, "error")
-        self.assertIn("403 Client Error", task.toursolver_error_message)
-
-    @mute_logger("TourSolver Connexion")
-    def test_task_send_request_no_order(self):
-        task = self._create_task()
-        task.picking_ids = False
-        task.button_send_request()
+        with self._patch_api(
+            "_api_optimize", side_effect=ToursolverApiError("no orders found")
+        ):
+            task.button_send_request()
         self.assertEqual(task.state, "error")
         self.assertEqual(task.toursolver_error_message, "no orders found")
+        self.assertTrue(task.request_data)
+
+    def test_send_request_temporary_error(self):
+        """The request is sent again by the next synchronization"""
+        task = self._create_task()
+        with self._patch_api(
+            "_api_optimize", side_effect=ToursolverTemporaryError("Too many requests")
+        ):
+            task.button_send_request()
+        self.assertEqual(task.state, "draft")
+        self.assertFalse(task.task_id)
+        self.assertEqual(task.toursolver_error_message, "Too many requests")
+        self._send_request(task)
+        self.assertEqual(task.state, "in_progress")
+        self.assertFalse(task.toursolver_error_message)
 
     def test_orders_are_split_by_operation_type(self):
         task = self._create_task()
@@ -170,7 +168,7 @@ class TestShipmentAdvicePlannerToursolver(
         pickup.partner_id = partner
         task.picking_ids = deliveries | pickup
 
-        orders = task._toursolver_json_request_orders()
+        orders = task._prepare_request_orders()
         self.assertEqual(len(orders), 2)
         order_by_type = {order["type"]: order for order in orders}
         self.assertEqual(set(order_by_type), {0, 1})
@@ -221,7 +219,7 @@ class TestShipmentAdvicePlannerToursolver(
                 "planned_move_ids": [Command.set(pickings.move_ids.ids)],
             }
         )
-        request = task._toursolver_post_json_request()
+        request = task._prepare_optimize_request()
         orders = {order["id"]: order for order in request["orders"]}
         delivery_id = f"{delivery_partner.id}_delivery"
         pickup_id = f"{pickup_partner.id}_pickup"
@@ -236,8 +234,14 @@ class TestShipmentAdvicePlannerToursolver(
             json.loads(orders[pickup_id]["customDataMap"]["pickingIds"]),
             pickup.ids,
         )
-        task._toursolver_send_request()
-        task._toursolver_get_result()
+        task.write({"task_id": "fake_task_id", "toursolver_status": "terminated"})
+        result = self._fake_tours_result(task)
+        with patch.object(
+            type(task.toursolver_backend_id), "_api_tours_result", return_value=result
+        ), self._patch_status():
+            task.button_fetch_result()
+        self.assertEqual(task.state, "done")
+        self.assertEqual(shipment.toursolver_tour_id, task.simulation_id.tour_ids)
         planned_orders = shipment.planned_partner_order_ids
         self.assertEqual(len(planned_orders), 2)
         for partner, operation_type, expected_pickings in (
@@ -281,19 +285,42 @@ class TestShipmentAdvicePlannerToursolver(
         self.assertTrue(task)
         self.assertTrue(task.force_delivery_first)
 
-    def test_task_send_request_ok_without_resources(self):
-        task = self._create_task()
-        task.button_send_request()
+    def _send_request(self, task):
+        with self._patch_api(
+            "_api_optimize", return_value=self._optimize_result("TASK1")
+        ) as optimize:
+            task.button_send_request()
         self.assertEqual(task.state, "in_progress")
         self.assertFalse(task.toursolver_error_message)
-        self.assertEqual(task.task_id, "7FFFFE79952E95FD4ZD-9FWZQBuyh4qWhv2qpg")
+        self.assertEqual(task.task_id, "TASK1")
+        optimize.assert_called_once()
+        return optimize.call_args.args[0]
 
-    def test_send_ok_with_resources(self):
+    def test_send_request_without_resources(self):
         task = self._create_task()
-        task.button_send_request()
-        self.assertEqual(task.state, "in_progress")
-        self.assertFalse(task.toursolver_error_message)
-        self.assertEqual(task.task_id, "7FFFFE79952E95FD4ZD-9FWZQBuyh4qWhv2qpg")
+        task.delivery_resource_ids = False
+        request = self._send_request(task)
+        self.assertEqual(request["resources"], [])
+        self.assertEqual(
+            {order["id"] for order in request["orders"]},
+            {order.id for order in task._get_orders()},
+        )
+
+    def test_send_request_with_resources(self):
+        task = self._create_task()
+        request = self._send_request(task)
+        self.assertEqual(
+            [resource["id"] for resource in request["resources"]], ["D1", "D2"]
+        )
+        # the request is kept on the task
+        self.assertEqual(json.loads(base64.b64decode(task.request_data)), request)
+
+    def test_send_request_once(self):
+        task = self._create_task()
+        self._send_request(task)
+        with self._patch_api("_api_optimize") as optimize:
+            task.button_send_request()
+        optimize.assert_not_called()
 
     @freeze_time("2023-02-15 10:30:00")
     def test_resource_properties(self):
@@ -316,81 +343,215 @@ class TestShipmentAdvicePlannerToursolver(
             },
         )
 
+    def test_remaining_optimization_time(self):
+        task = self._create_task()
+        task.toursolver_backend_id.duration = 120
+        self.assertEqual(task._get_remaining_optimization_time(), 0)
+        with freeze_time("2026-12-18 10:00:00"):
+            self._send_request(task)
+        self.assertEqual(
+            task.submission_date, fields.Datetime.to_datetime("2026-12-18 10:00:00")
+        )
+        # the optimization duration and a margin for the network latency
+        self.assertEqual(task._get_optimization_time(), 125)
+        with freeze_time("2026-12-18 10:01:30"):
+            self.assertEqual(task._get_remaining_optimization_time(), 35)
+        with freeze_time("2026-12-18 10:05:00"):
+            self.assertEqual(task._get_remaining_optimization_time(), 0)
+
     def test_check_status(self):
         task = self._create_task()
-        task.button_send_request()
+        self._send_request(task)
+        with self._patch_api(
+            "_api_status", return_value=self._status_result("RUNNING")
+        ) as status:
+            task.button_check_status()
+        status.assert_called_once_with("TASK1")
         self.assertEqual(task.state, "in_progress")
-        self.assertFalse(task.toursolver_error_message)
-        task.button_check_status()
+        self.assertEqual(task.simulation_id.toursolver_id, "SIMU1")
+        with self._patch_api("_api_status", return_value=self._status_result()):
+            task.button_check_status()
         self.assertEqual(task.state, "success")
+
+    def test_check_status_error(self):
+        task = self._create_task()
+        self._send_request(task)
+        status = dict(self._status_result("ERROR"), message="Optimization failed")
+        with self._patch_api("_api_status", return_value=status):
+            task.button_check_status()
+        self.assertEqual(task.state, "error")
+        self.assertEqual(task.toursolver_error_message, "Optimization failed")
+
+    def test_check_status_temporary_error(self):
+        """The optimization goes on: the status is checked again later"""
+        task = self._create_task()
+        self._send_request(task)
+        with self._patch_api(
+            "_api_status", side_effect=ToursolverTemporaryError("Too many requests")
+        ):
+            task.button_check_status()
+        self.assertEqual(task.state, "in_progress")
+        self.assertEqual(task.toursolver_error_message, "Too many requests")
+        with self._patch_api("_api_status", return_value=self._status_result()):
+            task.button_check_status()
+        self.assertEqual(task.state, "success")
+        self.assertFalse(task.toursolver_error_message)
+
+    def test_fetch_result_temporary_error(self):
+        task = self._create_task()
+        self._send_request(task)
+        with self._patch_api("_api_status", return_value=self._status_result()):
+            task.button_check_status()
+        with self._patch_api(
+            "_api_tours_result", side_effect=ToursolverTemporaryError("Unavailable")
+        ):
+            task.button_fetch_result()
+        self.assertEqual(task.state, "success")
+        self.assertEqual(task.toursolver_error_message, "Unavailable")
+        with self._patch_api(
+            "_api_tours_result", return_value=self._fake_tours_result(task)
+        ):
+            task.button_fetch_result()
+        self.assertEqual(task.state, "done", task.toursolver_error_message)
+        self.assertFalse(task.toursolver_error_message)
 
     def test_get_result_ok(self):
         task = self._create_task()
-        task.button_send_request()
-        self.assertEqual(task.state, "in_progress")
-        self.assertFalse(task.toursolver_error_message)
-        task.button_check_status()
-        self.assertEqual(task.state, "success")
-        task.button_get_result()
-        self.assertEqual(task.state, "done")
+        order_ids = [order.id for order in task._get_orders()]
+        self.assertGreater(len(order_ids), 1)
+        # TourSolver visits the orders in the reverse order with the resource 2
+        order_ids.reverse()
+        simulation_ref = "7FFFFE79906B42C27iTIDFHlQT2UHxnPr7yFzg"
+        result = self._fake_tours_result(
+            task, order_ids=order_ids, resource=self.resource_2
+        )
+        tour_data = result["tours"][0]
+        stops = {stop["stopType"]: stop for stop in tour_data["plannedOrders"]}
+        self._run_optimization(task, result=result, simulation_ref=simulation_ref)
+        self.assertEqual(task.state, "done", task.toursolver_error_message)
         shipment = task.shipment_advice_ids
         self.assertEqual(shipment.toursolver_resource_id, self.resource_2)
         self.assertTrue(shipment.partner_sorting_enabled)
-        planned_partner_order = shipment.planned_partner_order_ids
-        planned_partners = shipment.planned_picking_ids.mapped("partner_id")
-        self.assertEqual(
-            set(planned_partner_order.mapped("sequence")),
-            {1, 2},
-        )
-        first_stop = planned_partner_order.filtered(
-            lambda p: p.sequence == 1
-        ).partner_id
-        second_stop = planned_partner_order.filtered(
-            lambda p: p.sequence == 2
-        ).partner_id
-        self.assertEqual(first_stop, planned_partners[1])
-        self.assertEqual(second_stop, planned_partners[0])
+        self.assertEqual(shipment.planned_picking_ids, task.picking_ids)
         self.assertEqual(shipment.toursolver_nbr_tours, 1)
-        self.assertEqual(shipment.toursolver_nbr_visits, 2)
-        self.assertEqual(shipment.toursolver_delivery_cost, 12345.0)
-        self.assertEqual(shipment.toursolver_additional_cost, 12345.0)
-        self.assertEqual(shipment.toursolver_total_cost, 12345.0)
-        self.assertEqual(shipment.toursolver_travel_distance, 12.345)
-        self.assertEqual(shipment.toursolver_travel_duration, 5.5)
+        self.assertEqual(shipment.toursolver_nbr_visits, len(order_ids))
+        self.assertEqual(shipment.toursolver_delivery_cost, tour_data["deliveryCost"])
         self.assertEqual(
-            shipment.toursolver_travel_start_dt,
-            shipment._stop_start_time_to_dt("17:07", "1"),
+            shipment.toursolver_additional_cost, tour_data["additionalCost"]
+        )
+        self.assertEqual(shipment.toursolver_total_cost, tour_data["totalCost"])
+        # the distance is expressed in meters
+        self.assertEqual(
+            shipment.toursolver_travel_distance, tour_data["travelDistance"] / 1000
         )
         self.assertEqual(
-            shipment.toursolver_travel_end_dt,
-            shipment._stop_start_time_to_dt("17:13", "1"),
+            shipment.toursolver_travel_duration,
+            duration_to_hours(tour_data["travelDuration"]),
         )
-        self.assertEqual(shipment.toursolver_travel_total_time, 6.0 / 60)
+        simulation = task.simulation_id
+        self.assertEqual(simulation.toursolver_id, simulation_ref)
+        self.assertEqual(simulation.begin_date, task.date)
+        self.assertEqual(shipment.toursolver_simulation_id, simulation)
+        # the tour starts and ends with the start (1) and end (2) stops
+        start_dt = simulation._time_to_datetime(stops[1]["stopStartTime"], "1")
+        end_dt = simulation._time_to_datetime(stops[2]["stopStartTime"], "1")
+        self.assertEqual(shipment.toursolver_travel_start_dt, start_dt)
+        self.assertEqual(shipment.toursolver_travel_end_dt, end_dt)
+        self.assertAlmostEqual(
+            shipment.toursolver_travel_total_time,
+            (end_dt - start_dt).total_seconds() / 3600,
+        )
+        tour = shipment.toursolver_tour_id
+        self.assertEqual(simulation.tour_ids, tour)
+        self.assertEqual(tour.resource_ref, "D2")
+        self.assertEqual(tour.toursolver_resource_id, self.resource_2)
+        visits = tour.visit_ids.sorted("sequence")
+        self.assertEqual(visits.mapped("sequence"), list(range(1, len(order_ids) + 1)))
+        self.assertEqual(visits.mapped("stop_id"), order_ids)
+        self.assertEqual(visits.picking_ids, shipment.planned_picking_ids)
+        self.assertEqual(set(visits.mapped("operation_type")), {"delivery"})
+        self.assertAlmostEqual(
+            visits[0].stop_duration, duration_to_hours(stops[0]["stopDuration"])
+        )
+        picking = visits[0].picking_ids[:1]
+        self.assertEqual(picking.toursolver_visit_ids, visits[0])
+        planned_order = shipment.planned_partner_order_ids
+        self.assertEqual(
+            planned_order.filtered(lambda p: p.sequence == 1).partner_id,
+            visits[0].partner_id,
+        )
+
+        # The simulation is modified into TourSolver: the order of the visits
+        # is reversed. Synchronizing it again updates the existing records.
+        order_ids.reverse()
+        result = self._fake_tours_result(
+            task, order_ids=order_ids, resource=self.resource_2
+        )
+        with self._patch_api("_api_tours_result", return_value=result) as tours_result:
+            # The result has already been processed
+            task.button_fetch_result()
+            tours_result.assert_not_called()
+            task.button_resync_simulation()
+        self.assertEqual(task.simulation_id, simulation)
+        self.assertEqual(simulation.tour_ids, tour)
+        self.assertEqual(tour.visit_ids, visits)
+        self.assertEqual(tour.visit_ids.sorted("sequence").mapped("stop_id"), order_ids)
+        self.assertEqual(task.shipment_advice_ids, shipment)
+        self.assertEqual(
+            planned_order.filtered(lambda p: p.sequence == 1).partner_id,
+            tour.visit_ids.sorted("sequence")[0].partner_id,
+        )
 
     def test_get_result_ko(self):
         task = self._create_task()
-        task.button_send_request()
-        self.assertEqual(task.state, "in_progress")
-        task.button_check_status()
-        self.assertEqual(task.state, "success")
-        task.button_get_result()
-        self.assertEqual(task.toursolver_status, "failed")
+        orders = task._get_orders()
+        missing_order = orders[0]
+        result = self._fake_tours_result(
+            task, order_ids=[order.id for order in orders[1:]]
+        )
+        self._run_optimization(task, result=result)
+        self.assertEqual(task.toursolver_status, "error")
         self.assertEqual(task.state, "error")
         self.assertEqual(
             task.toursolver_error_message,
             "The following operations are not found into the optimization result: "
-            "Gemini Furniture, Oscar Morgan (delivery)",
+            f"{missing_order.partner.display_name} (delivery)",
         )
+        self.assertTrue(task.result_data)
         self.assertFalse(task.shipment_advice_ids)
+        self.assertFalse(task.simulation_id.tour_ids)
+
+    def test_pushed_result_is_processed(self):
+        """A result pushed through a webhook is processed even if the status of
+        the task has not been polled yet."""
+        task = self._create_task()
+        task.write({"task_id": "fake_task_id", "toursolver_status": "running"})
+        self.assertEqual(task.state, "in_progress")
+        # the simulation is only given by the status
+        with self._patch_status() as status:
+            task._apply_optimization_result(self._fake_tours_result(task))
+        status.assert_called_once_with("fake_task_id")
+        self.assertEqual(task.state, "done")
+        self.assertEqual(task.simulation_id.toursolver_id, "SIMU1")
+        self.assertTrue(task.simulation_id.tour_ids)
+        self.assertEqual(
+            task.shipment_advice_ids.toursolver_tour_id, task.simulation_id.tour_ids
+        )
+
+    def test_result_is_polled(self):
+        task = self._create_task()
+        self.assertFalse(task._is_result_pushed())
+        self.assertNotIn("sendResultToWebhook", task._prepare_request_options())
 
     def test_cron_sync_task(self):
         task = self._create_task()
-        self.env[task._name]._cron_sync_task()
-        self.assertEqual(task.state, "in_progress")
-        self.env[task._name]._cron_sync_task()
+        with self._patch_optimization():
+            self.env[task._name]._cron_sync_task()
+            self.assertEqual(task.state, "in_progress")
+            self.env[task._name]._cron_sync_task()
         self.assertEqual(task.state, "done")
         self.assertEqual(
-            task.shipment_advice_ids.toursolver_resource_id, self.resource_2
+            task.shipment_advice_ids.toursolver_resource_id, self.resource_1
         )
 
     def test_backend_definition_creation(self):
@@ -406,25 +567,14 @@ class TestShipmentAdvicePlannerToursolver(
         It's easier to have an action on the shipment advice to recreate the toursolver
         task without going through the planner again.
 
-        As a safeguard, we do not allow this action unless the previous task has been
-        removed. When the task is recreated, the new task will not generate a new
+        As a safeguard, we do not allow this action while an optimization is in
+        progress. When the task is recreated, the new task will not generate a new
         shipment advice but will be assigned to the existing one.
         """
-        task = self._create_task()
-        task.button_send_request()
-        self.assertEqual(task.state, "in_progress")
-        self.assertFalse(task.toursolver_error_message)
-        task.button_check_status()
-        self.assertEqual(task.state, "success")
-        task.button_get_result()
-        self.assertEqual(task.state, "done")
+        task = self._create_done_task()
         shipment = task.shipment_advice_ids
         self.assertEqual(shipment.state, "confirmed")
-        self.assertFalse(shipment.is_create_toursolver_task_allowed)
-        with self.assertRaises(
-            UserError, msg="You can't recreate the toursolver task."
-        ):
-            shipment.create_toursolver_task()
+        self.assertTrue(shipment.is_create_toursolver_task_allowed)
         task.unlink()
         self.assertTrue(shipment.is_create_toursolver_task_allowed)
         shipment.partner_sorting_enabled = False
@@ -435,17 +585,21 @@ class TestShipmentAdvicePlannerToursolver(
         self.assertTrue(shipment.toursolver_task_id)
         task = shipment.toursolver_task_id
         self.assertEqual(task.state, "draft")
-        task.button_send_request()
-        self.assertEqual(task.state, "in_progress")
-        self.assertFalse(task.toursolver_error_message)
-        task.button_check_status()
-        self.assertEqual(task.state, "success")
-        shipment.partner_sorting_enabled = False
-        task.button_get_result()
+        self.assertFalse(shipment.is_create_toursolver_task_allowed)
+        with self.assertRaises(UserError):
+            shipment.create_toursolver_task()
+        with self._patch_optimization():
+            task.button_send_request()
+            self.assertEqual(task.state, "in_progress")
+            task.button_check_status()
+            self.assertEqual(task.state, "success")
+            shipment.partner_sorting_enabled = False
+            task.button_fetch_result()
         self.assertEqual(task.state, "done")
         self.assertEqual(task.shipment_advice_ids, shipment)
         self.assertEqual(shipment.state, "confirmed")
         self.assertTrue(shipment.partner_sorting_enabled)
         self.assertEqual(
-            set(shipment.planned_partner_order_ids.mapped("sequence")), {1, 2}
+            sorted(shipment.planned_partner_order_ids.mapped("sequence")),
+            list(range(1, len(task._get_orders()) + 1)),
         )

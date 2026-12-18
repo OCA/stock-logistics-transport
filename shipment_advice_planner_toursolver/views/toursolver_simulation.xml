@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 ACSONE SA/NV
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+
+    <record model="ir.ui.view" id="toursolver_visit_tree_view">
+        <field name="model">toursolver.visit</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" />
+                <field name="tour_id" optional="hide" />
+                <field name="stop_id" />
+                <field name="partner_id" />
+                <field name="operation_type" />
+                <field name="picking_ids" widget="many2many_tags" />
+                <field name="planned_datetime" />
+                <field name="stop_duration" widget="float_time" />
+                <field name="stop_status" optional="hide" />
+                <field name="fulfillment_status" optional="show" />
+                <field name="fulfillment_operational_id" optional="hide" />
+                <field name="achievement_start" optional="hide" />
+                <field name="achievement_end" optional="hide" />
+                <field name="achievement_comment" optional="hide" />
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="toursolver_visit_form_view">
+        <field name="model">toursolver.visit</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <h1>
+                        <field name="partner_id" />
+                    </h1>
+                    <group>
+                        <group string="Planning">
+                            <field name="tour_id" />
+                            <field name="sequence" />
+                            <field name="stop_id" />
+                            <field name="operation_type" />
+                            <field name="planned_datetime" />
+                            <field name="stop_duration" widget="float_time" />
+                            <field name="stop_status" />
+                        </group>
+                        <group string="Fulfillment">
+                            <field name="fulfillment_status" />
+                            <field name="fulfillment_operational_id" />
+                            <field name="achievement_start" />
+                            <field name="achievement_end" />
+                            <field name="fulfillment_update_date" />
+                        </group>
+                    </group>
+                    <field
+                        name="achievement_comment"
+                        placeholder="Comment of the mobile user"
+                    />
+                    <field name="picking_ids" />
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="toursolver_visit_search_view">
+        <field name="model">toursolver.visit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id" />
+                <field name="tour_id" />
+                <field name="picking_ids" />
+                <field name="stop_id" />
+                <field name="fulfillment_status" />
+                <group expand="0" string="Group By">
+                    <filter
+                        name="group_by_fulfillment_status"
+                        string="Fulfillment Status"
+                        context="{'group_by': 'fulfillment_status'}"
+                    />
+                    <filter
+                        name="group_by_tour"
+                        string="Tour"
+                        context="{'group_by': 'tour_id'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="toursolver_visit_action">
+        <field name="name">TourSolver Visits</field>
+        <field name="res_model">toursolver.visit</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record model="ir.ui.view" id="toursolver_tour_form_view">
+        <field name="model">toursolver.tour</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <h1>
+                        <field name="name" />
+                    </h1>
+                    <group>
+                        <group>
+                            <field name="simulation_id" />
+                            <field name="resource_ref" />
+                            <field name="toursolver_resource_id" />
+                            <field name="day_id" />
+                            <field name="mobile_login" />
+                            <field name="shipment_advice_ids" widget="many2many_tags" />
+                        </group>
+                        <group>
+                            <field name="start_datetime" />
+                            <field name="end_datetime" />
+                            <field name="total_time" widget="float_time" />
+                            <field name="travel_duration" widget="float_time" />
+                            <field name="travel_distance" />
+                            <field name="delivery_cost" />
+                            <field name="additional_cost" />
+                            <field name="total_cost" />
+                        </group>
+                    </group>
+                    <field name="visit_ids" />
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="toursolver_tour_tree_view">
+        <field name="model">toursolver.tour</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name" />
+                <field name="toursolver_resource_id" />
+                <field name="day_id" optional="hide" />
+                <field name="shipment_advice_ids" widget="many2many_tags" />
+                <field name="visit_count" />
+                <field name="start_datetime" />
+                <field name="end_datetime" />
+                <field name="travel_distance" optional="show" />
+                <field name="total_cost" optional="show" />
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="toursolver_simulation_form_view">
+        <field name="model">toursolver.simulation</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button
+                            class="oe_stat_button"
+                            type="object"
+                            name="action_view_shipment_advices"
+                            icon="fa-truck"
+                            string="Shipment Advices"
+                        />
+                    </div>
+                    <h1>
+                        <field name="name" />
+                    </h1>
+                    <group>
+                        <group>
+                            <field name="backend_id" />
+                            <field name="toursolver_id" />
+                            <field name="begin_date" />
+                        </group>
+                        <group>
+                            <field name="tour_count" />
+                            <field name="visit_count" />
+                            <field name="total_distance" />
+                            <field name="total_cost" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="tours" string="Tours">
+                            <field name="tour_ids" />
+                        </page>
+                        <page name="tasks" string="Optimization Tasks">
+                            <field name="task_ids" />
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="toursolver_simulation_tree_view">
+        <field name="model">toursolver.simulation</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name" />
+                <field name="begin_date" />
+                <field name="toursolver_id" optional="hide" />
+                <field name="backend_id" optional="hide" />
+                <field name="tour_count" />
+                <field name="visit_count" />
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="toursolver_simulation_act_window">
+        <field name="name">Simulations</field>
+        <field name="res_model">toursolver.simulation</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record model="ir.ui.menu" id="toursolver_simulation_menu">
+        <field name="name">Simulations</field>
+        <field name="parent_id" ref="toursolver_setting_menu" />
+        <field name="action" ref="toursolver_simulation_act_window" />
+        <field name="sequence" eval="5" />
+    </record>
+
+</odoo>

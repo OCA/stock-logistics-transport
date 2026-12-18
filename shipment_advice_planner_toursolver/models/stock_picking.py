@@ -11,6 +11,44 @@ class StockPicking(models.Model):
     toursolver_task_id = fields.Many2one(
         comodel_name="toursolver.task", readonly=True, copy=False
     )
+    toursolver_visit_ids = fields.Many2many(
+        comodel_name="toursolver.visit",
+        relation="toursolver_visit_stock_picking_rel",
+        column1="picking_id",
+        column2="visit_id",
+        string="TourSolver Visits",
+        readonly=True,
+        copy=False,
+    )
+    toursolver_visit_count = fields.Integer(
+        string="TourSolver Visit Count", compute="_compute_toursolver_visit_count"
+    )
+
+    @api.depends("toursolver_visit_ids")
+    def _compute_toursolver_visit_count(self):
+        for rec in self:
+            rec.toursolver_visit_count = len(rec.toursolver_visit_ids)
+
+    def action_view_toursolver_visits(self):
+        """Show the visits of the picking.
+
+        A picking is usually delivered by one visit, but it may be planned in
+        several tours (e.g. planned again, or delivered in several times).
+        """
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "shipment_advice_planner_toursolver.toursolver_visit_action"
+        )
+        action["domain"] = [("id", "in", self.toursolver_visit_ids.ids)]
+        if len(self.toursolver_visit_ids) == 1:
+            action.update(
+                {
+                    "view_mode": "form",
+                    "views": [],
+                    "res_id": self.toursolver_visit_ids.id,
+                }
+            )
+        return action
 
     @api.model
     def _get_compute_picking_to_plan_ids_depends(self):
